@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SK Enterprises – Quality · Trust · Growth</title>
+  <meta name="description" content="SK Enterprises is a premier garment accessories manufacturer and trader based in New Delhi, specialising in shoulder pads, hangers, bra cups and coat accessories." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       STICKY NAV
+  ═══════════════════════════════════════════ -->
+  <header id="nav" class="nav" role="banner">
+    <div class="nav__inner">
+      <a href="#hero" class="nav__logo" aria-label="SK Enterprises Home">
+        <img src="LOGO/SK_LOGO.png" alt="SK Enterprises Logo" class="nav__logo-img" />
+      </a>
+      <nav class="nav__links" aria-label="Primary Navigation">
+        <a href="#about"    class="nav__link">About</a>
+        <a href="#products" class="nav__link">Products</a>
+        <a href="#why-us"   class="nav__link">Why Us</a>
+        <a href="#contact"  class="nav__link">Contact</a>
+      </nav>
+      <a href="#contact" class="btn btn--outline nav__cta" id="nav-cta">Get a Quote</a>
+      <button class="nav__hamburger" id="hamburger" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile-menu" id="mobile-menu" aria-hidden="true">
+      <a href="#about"    class="nav__mobile-link">About</a>
+      <a href="#products" class="nav__mobile-link">Products</a>
+      <a href="#why-us"   class="nav__mobile-link">Why Us</a>
+      <a href="#contact"  class="nav__mobile-link">Contact</a>
+      <a href="#contact"  class="btn btn--gold mt-1">Get a Quote</a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       HERO — SCROLL-FILM SECTION
+  ═══════════════════════════════════════════ -->
+  <section id="hero" class="hero" aria-label="Hero – Suit Disassembly Animation">
+
+    <!-- sticky canvas viewport -->
+    <div class="hero__sticky">
+
+      <!-- SVG Suit assembled (layers stacked) -->
+      <div class="suit-stage" id="suitStage" aria-hidden="true">
+
+        <!-- COAT BODY (background layer) -->
+        <div class="suit-part suit-coat" id="suitCoat">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <!-- lapels -->
+            <path d="M200 80 Q180 140 170 200 L150 580 L370 580 L350 200 Q340 140 320 80 L280 140 L260 110 L240 140 Z" fill="#1a1a2e" stroke="#c9a84c" stroke-width="1.5"/>
+            <!-- left lapel -->
+            <path d="M200 80 L240 140 L260 110 L200 80Z" fill="#c9a84c" opacity="0.3"/>
+            <!-- right lapel -->
+            <path d="M320 80 L280 140 L260 110 L320 80Z" fill="#c9a84c" opacity="0.3"/>
+            <!-- left sleeve -->
+            <path d="M170 200 Q100 230 80 340 Q75 400 90 430 L140 430 Q130 380 145 320 L170 240Z" fill="#1a1a2e" stroke="#c9a84c" stroke-width="1"/>
+            <!-- right sleeve -->
+            <path d="M350 200 Q420 230 440 340 Q445 400 430 430 L380 430 Q390 380 375 320 L350 240Z" fill="#1a1a2e" stroke="#c9a84c" stroke-width="1"/>
+            <!-- pocket square -->
+            <rect x="185" y="260" width="40" height="30" rx="2" fill="#c9a84c" opacity="0.7"/>
+            <path d="M185 260 L205 248 L225 260" fill="#c9a84c"/>
+            <!-- buttons -->
+            <circle cx="260" cy="310" r="5" fill="#c9a84c"/>
+            <circle cx="260" cy="340" r="5" fill="#c9a84c"/>
+            <circle cx="260" cy="370" r="5" fill="#c9a84c"/>
+          </svg>
+        </div>
+
+        <!-- CHEST PIECE (vest / chest pad layer) -->
+        <div class="suit-part suit-chest" id="suitChest">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <path d="M210 150 Q190 200 185 280 L185 420 L335 420 L335 280 Q330 200 310 150 L285 190 L260 160 L235 190 Z" fill="#2d2d44" stroke="#c9a84c" stroke-width="1" opacity="0.9"/>
+            <path d="M210 150 L235 190 L260 160 L210 150Z" fill="#c9a84c" opacity="0.25"/>
+            <path d="M310 150 L285 190 L260 160 L310 150Z" fill="#c9a84c" opacity="0.25"/>
+            <!-- chest lines -->
+            <line x1="220" y1="240" x2="300" y2="240" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+            <line x1="215" y1="280" x2="305" y2="280" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+            <line x1="210" y1="320" x2="310" y2="320" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+          </svg>
+        </div>
+
+        <!-- SHOULDER PADS (left and right, float outward) -->
+        <div class="suit-part suit-shoulder-left" id="shoulderLeft">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <ellipse cx="155" cy="195" rx="62" ry="30" fill="#e8e0d0" stroke="#c9a84c" stroke-width="1.5" transform="rotate(-15 155 195)"/>
+            <ellipse cx="155" cy="200" rx="55" ry="22" fill="#f0ead8" stroke="#c9a84c" stroke-width="0.8" transform="rotate(-15 155 200)"/>
+          </svg>
+        </div>
+        <div class="suit-part suit-shoulder-right" id="shoulderRight">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <ellipse cx="365" cy="195" rx="62" ry="30" fill="#e8e0d0" stroke="#c9a84c" stroke-width="1.5" transform="rotate(15 365 195)"/>
+            <ellipse cx="365" cy="200" rx="55" ry="22" fill="#f0ead8" stroke="#c9a84c" stroke-width="0.8" transform="rotate(15 365 200)"/>
+          </svg>
+        </div>
+
+        <!-- HANGER (top, floats up) -->
+        <div class="suit-part suit-hanger" id="suitHanger">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <!-- hook -->
+            <path d="M260 30 Q275 10 290 18 Q305 26 295 45 Q280 55 260 50" stroke="#c9a84c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- bar -->
+            <path d="M260 50 L260 75 Q260 85 250 90 L140 150 Q130 155 150 165 L260 100 L370 165 Q390 155 380 150 L270 90 Q260 85 260 75" fill="none" stroke="#c9a84c" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- BRA CUP (bottom, floats down) -->
+        <div class="suit-part suit-bra" id="suitBra">
+          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
+            <!-- left cup -->
+            <path d="M195 490 Q195 540 240 545 Q260 548 260 545 Q260 548 280 545 Q325 540 325 490 Z" fill="#e8c9a0" stroke="#c9a84c" stroke-width="1.2"/>
+            <!-- divider -->
+            <line x1="260" y1="490" x2="260" y2="545" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
+            <!-- cup shading -->
+            <path d="M195 490 Q220 510 240 510 Q220 525 210 540" fill="none" stroke="#d4b08a" stroke-width="0.8" opacity="0.6"/>
+            <path d="M325 490 Q300 510 280 510 Q300 525 310 540" fill="none" stroke="#d4b08a" stroke-width="0.8" opacity="0.6"/>
+          </svg>
+        </div>
+
+      </div><!-- /suit-stage -->
+
+      <!-- Floating product cards (appear one by one as scroll happens) -->
+      <div class="product-reveal" id="productReveal" aria-hidden="true">
+        <div class="p-card p-card--shoulder" id="cardShoulder">
+          <img src="products/shoulderpad/P1.jpeg" alt="Shoulder Pad" />
+          <span>Shoulder Pads</span>
+        </div>
+        <div class="p-card p-card--hanger" id="cardHanger">
+          <img src="products/hangers/Plastic-Coat-Hanger.jpg" alt="Coat Hanger" />
+          <span>Coat Hangers</span>
+        </div>
+        <div class="p-card p-card--bra" id="cardBra">
+          <img src="products/bracups/foam-bra-cups.jpg" alt="Bra Cups" />
+          <span>Bra Cups</span>
+        </div>
+      </div>
+
+      <!-- scroll captions -->
+      <div class="caption" id="cap1" aria-live="polite">
+        <span class="cap-label">Crafted for Perfection</span>
+        <p class="cap-text">Every great garment starts from within.</p>
+      </div>
+      <div class="caption cap-fade" id="cap2" aria-live="polite">
+        <span class="cap-label">The Anatomy of Elegance</span>
+        <p class="cap-text">Shoulder Pads · Hangers · Bra Cups</p>
+      </div>
+      <div class="caption cap-fade" id="cap3" aria-live="polite">
+        <span class="cap-label">SK Enterprises</span>
+        <p class="cap-text">Premium garment accessories since inception.</p>
+      </div>
+
+      <!-- scroll indicator -->
+      <div class="scroll-hint" id="scrollHint" aria-hidden="true">
+        <span>Scroll to discover</span>
+        <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      </div>
+
+    </div><!-- /hero__sticky -->
+
+    <!-- spacer so the sticky section scrolls through -->
+    <div class="hero__spacer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       ABOUT
+  ═══════════════════════════════════════════ -->
+  <section id="about" class="section about reveal-section" aria-label="About SK Enterprises">
+    <div class="container">
+      <div class="section-badge">About Us</div>
+      <h2 class="section-title">Behind Every Stitch —<br /><em>A Legacy of Quality</em></h2>
+      <div class="about__grid">
+        <div class="about__text reveal-child">
+          <p>Founded and driven by passion, <strong>SK Enterprises</strong> is a New Delhi–based garment accessories company specialising in the manufacturing and trading of precision-crafted components that bring structure, shape and elegance to premium garments worldwide.</p>
+          <p>We supply shoulder pads, coat hangers, bra cups, chest pieces and a full suite of coat accessories to manufacturers, exporters and fashion houses across India.</p>
+          <ul class="about__bullets">
+            <li><span class="bullet-icon">✦</span> ISO-grade quality standards</li>
+            <li><span class="bullet-icon">✦</span> Custom sizes & materials on request</li>
+            <li><span class="bullet-icon">✦</span> Bulk orders welcomed</li>
+            <li><span class="bullet-icon">✦</span> Trusted by leading garment manufacturers</li>
+          </ul>
+          <a href="#contact" class="btn btn--gold mt-2">Enquire Now</a>
+        </div>
+        <div class="about__card reveal-child">
+          <img src="LOGO/SK_VISITING CARD.png" alt="SK Enterprises Visiting Card" class="about__card-img" />
+          <div class="about__stats">
+            <div class="stat">
+              <span class="stat__num">3</span>
+              <span class="stat__label">Product Lines</span>
+            </div>
+            <div class="stat">
+              <span class="stat__num">100+</span>
+              <span class="stat__label">Clients Served</span>
+            </div>
+            <div class="stat">
+              <span class="stat__num">Delhi</span>
+              <span class="stat__label">Manufacturing Hub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PRODUCT CATALOGUE
+  ═══════════════════════════════════════════ -->
+  <section id="products" class="section products reveal-section" aria-label="Product Catalogue">
+    <div class="container">
+      <div class="section-badge">Product Catalogue</div>
+      <h2 class="section-title">Our Crafted Range</h2>
+      <p class="section-sub">Precision-engineered garment accessories trusted by industry.</p>
+
+      <!-- TAB SWITCHER -->
+      <div class="catalogue-tabs" role="tablist" aria-label="Product Categories">
+        <button class="tab-btn active" role="tab" aria-selected="true"  data-tab="shoulder" id="tab-shoulder" aria-controls="panel-shoulder">Shoulder Pads</button>
+        <button class="tab-btn"        role="tab" aria-selected="false" data-tab="hangers"  id="tab-hangers"  aria-controls="panel-hangers">Hangers</button>
+        <button class="tab-btn"        role="tab" aria-selected="false" data-tab="bracups"  id="tab-bracups"  aria-controls="panel-bracups">Bra Cups</button>
+      </div>
+
+      <!-- TAB PANELS -->
+
+      <!-- SHOULDER PADS -->
+      <div class="tab-panel active" id="panel-shoulder" role="tabpanel" aria-labelledby="tab-shoulder">
+        <div class="products-grid">
+
+          <article class="prod-card reveal-child" id="prod-sw12hilson">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/SW-12-HILSON/1.jpeg" alt="SW-12 HILSON Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">SW-12 Hilson</h3>
+              <p class="prod-card__desc">Classic structured shoulder pad. Ideal for blazers & formal coats.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-swortf6">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/SW-OR-TF-6/1.jpeg" alt="SW-OR-TF-6 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">SW-OR-TF-6</h3>
+              <p class="prod-card__desc">Semi-circular precision pad for tailored garments & formal suiting.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-lm10">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/lm-10/LM-10.jpeg" alt="LM-10 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">LM-10</h3>
+              <p class="prod-card__desc">Lightweight moulded shoulder pad with premium finish.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-lm12">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/lm-12/1.jpeg" alt="LM-12 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">LM-12</h3>
+              <p class="prod-card__desc">Extended-size shoulder pad for executive suiting collections.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-lm8">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/lm-8/1.jpeg" alt="LM-8 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">LM-8</h3>
+              <p class="prod-card__desc">Slim-profile pad for jackets requiring subtle structure.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-nw8">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/nw-8/1.jpeg" alt="NW-8 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">NW-8</h3>
+              <p class="prod-card__desc">Natural-feel woven pad for fashion-forward garments.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-sf12hilson">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/sf-12-hilson/1.jpeg" alt="SF-12 Hilson Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">SF-12 Hilson</h3>
+              <p class="prod-card__desc">Soft-foam variant of the Hilson series for comfortable wear.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-sw12">
+            <div class="prod-card__img-wrap">
+              <img src="products/shoulderpad/sw-12/1.jpeg" alt="SW-12 Shoulder Pad" loading="lazy" />
+              <span class="prod-badge">Manufacturing</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">SW-12</h3>
+              <p class="prod-card__desc">Standard-width structured pad. Best-selling model across collections.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- HANGERS -->
+      <div class="tab-panel" id="panel-hangers" role="tabpanel" aria-labelledby="tab-hangers">
+        <div class="products-grid">
+
+          <article class="prod-card reveal-child" id="prod-plastic-hanger">
+            <div class="prod-card__img-wrap">
+              <img src="products/hangers/Plastic-Coat-Hanger.jpg" alt="Plastic Coat Hanger" loading="lazy" />
+              <span class="prod-badge prod-badge--blue">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">Plastic Coat Hanger</h3>
+              <p class="prod-card__desc">Premium black ABS plastic coat hanger with gold chrome hook. Durable and elegant.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-hanger-h1">
+            <div class="prod-card__img-wrap">
+              <img src="products/hangers/H1.avif" alt="H1 Coat Hanger" loading="lazy" />
+              <span class="prod-badge prod-badge--blue">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">H1 Premium Hanger</h3>
+              <p class="prod-card__desc">Multi-purpose coat hanger for retail display and garment storage. Available in bulk.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- BRA CUPS -->
+      <div class="tab-panel" id="panel-bracups" role="tabpanel" aria-labelledby="tab-bracups">
+        <div class="products-grid">
+
+          <article class="prod-card reveal-child" id="prod-foam-bracup">
+            <div class="prod-card__img-wrap">
+              <img src="products/bracups/foam-bra-cups.jpg" alt="Foam Bra Cups" loading="lazy" />
+              <span class="prod-badge prod-badge--rose">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">Foam Bra Cups</h3>
+              <p class="prod-card__desc">Soft, skin-friendly foam bra cups. Available in multiple sizes. Ideal for innerwear manufacturers.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-moulded-bracup">
+            <div class="prod-card__img-wrap">
+              <img src="products/bracups/514VqJf05ZS._AC_UY1100_.jpg" alt="Moulded Bra Cups" loading="lazy" />
+              <span class="prod-badge prod-badge--rose">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">Moulded Bra Cups</h3>
+              <p class="prod-card__desc">Pre-shaped moulded cups for structured innerwear and swimwear applications.</p>
+              <a href="#contact" class="btn btn--sm">Enquire</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       WHY US
+  ═══════════════════════════════════════════ -->
+  <section id="why-us" class="section why reveal-section" aria-label="Why Choose SK Enterprises">
+    <div class="container">
+      <div class="section-badge">Why Us</div>
+      <h2 class="section-title">The SK Difference</h2>
+      <div class="why__grid">
+        <div class="why-card reveal-child" id="why-quality">
+          <div class="why-card__icon">⬡</div>
+          <h3>Uncompromised Quality</h3>
+          <p>Every product undergoes strict quality checks before dispatch. We believe excellence is non-negotiable.</p>
+        </div>
+        <div class="why-card reveal-child" id="why-range">
+          <div class="why-card__icon">◈</div>
+          <h3>Wide Product Range</h3>
+          <p>From shoulder pads to hangers to bra cups — a complete one-stop solution for all garment accessories.</p>
+        </div>
+        <div class="why-card reveal-child" id="why-custom">
+          <div class="why-card__icon">✦</div>
+          <h3>Custom Manufacturing</h3>
+          <p>Shoulder pads available in custom sizes, densities, and materials to match your exact garment specifications.</p>
+        </div>
+        <div class="why-card reveal-child" id="why-bulk">
+          <div class="why-card__icon">◉</div>
+          <h3>Bulk Supply Ready</h3>
+          <p>Equipped to handle large volume orders with consistent quality and on-time delivery across India.</p>
+        </div>
+        <div class="why-card reveal-child" id="why-trust">
+          <div class="why-card__icon">❋</div>
+          <h3>Trusted Partnerships</h3>
+          <p>Long-standing relationships with leading garment manufacturers and exporters speak to our reliability.</p>
+        </div>
+        <div class="why-card reveal-child" id="why-delhi">
+          <div class="why-card__icon">⬟</div>
+          <h3>Delhi-Based & Pan-India</h3>
+          <p>Headquartered in New Delhi's industrial heartland — strategically located for fast national distribution.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TEAM
+  ═══════════════════════════════════════════ -->
+  <section id="team" class="section team reveal-section" aria-label="Our Leadership Team">
+    <div class="container">
+      <div class="section-badge">Leadership</div>
+      <h2 class="section-title">Meet the Team</h2>
+      <div class="team__grid">
+        <div class="team-card reveal-child" id="team-hariom">
+          <div class="team-card__avatar">H</div>
+          <h3 class="team-card__name">Hariom Singh</h3>
+          <span class="team-card__role">CEO &amp; Founder</span>
+          <a href="tel:9891101357" class="team-card__phone" aria-label="Call Hariom Singh">📞 9891101357</a>
+        </div>
+        <div class="team-card reveal-child" id="team-shubham">
+          <div class="team-card__avatar">S</div>
+          <h3 class="team-card__name">Shubham Kumar</h3>
+          <span class="team-card__role">Partner</span>
+          <a href="tel:9211686134" class="team-card__phone" aria-label="Call Shubham Kumar">📞 9211686134</a>
+        </div>
+        <div class="team-card reveal-child" id="team-kartar">
+          <div class="team-card__avatar">K</div>
+          <h3 class="team-card__name">Kartar Singh</h3>
+          <span class="team-card__role">Partner</span>
+          <a href="tel:6397983088" class="team-card__phone" aria-label="Call Kartar Singh">📞 6397983088</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CONTACT
+  ═══════════════════════════════════════════ -->
+  <section id="contact" class="section contact reveal-section" aria-label="Contact SK Enterprises">
+    <div class="container">
+      <div class="section-badge">Contact</div>
+      <h2 class="section-title">Let's Build Something<br /><em>Together</em></h2>
+      <div class="contact__grid">
+        <div class="contact__info reveal-child">
+          <div class="contact-item" id="contact-email">
+            <div class="contact-item__icon">✉</div>
+            <div>
+              <span class="contact-item__label">Email</span>
+              <a href="mailto:theskenterprises9@gmail.com" class="contact-item__value">theskenterprises9@gmail.com</a>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-phone">
+            <div class="contact-item__icon">☎</div>
+            <div>
+              <span class="contact-item__label">Phone</span>
+              <a href="tel:9891101357" class="contact-item__value">+91 98911 01357</a>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-address">
+            <div class="contact-item__icon">⊕</div>
+            <div>
+              <span class="contact-item__label">Address</span>
+              <span class="contact-item__value">B-106, 1st Floor, DSIDC Bawana,<br/>Bhorgarh Industrial Area,<br/>New Delhi – 110040</span>
+            </div>
+          </div>
+          <div class="contact-item" id="contact-gstin">
+            <div class="contact-item__icon">▣</div>
+            <div>
+              <span class="contact-item__label">GSTIN</span>
+              <span class="contact-item__value">Under Process</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact__form reveal-child" id="contactForm" novalidate aria-label="Enquiry Form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">Your Name</label>
+              <input type="text" id="fname" name="name" placeholder="Full Name" autocomplete="name" required />
+            </div>
+            <div class="form-group">
+              <label for="fphone">Phone / WhatsApp</label>
+              <input type="tel" id="fphone" name="phone" placeholder="+91 XXXXX XXXXX" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="femail">Email Address</label>
+            <input type="email" id="femail" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label for="fproduct">Product of Interest</label>
+            <select id="fproduct" name="product">
+              <option value="">Select a product…</option>
+              <option value="shoulder-pads">Shoulder Pads</option>
+              <option value="hangers">Coat Hangers</option>
+              <option value="bra-cups">Bra Cups</option>
+              <option value="other">Other / Multiple</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fmessage">Message</label>
+            <textarea id="fmessage" name="message" rows="4" placeholder="Tell us about your requirement — quantity, size, material, etc."></textarea>
+          </div>
+          <button type="submit" class="btn btn--gold btn--full" id="submitEnquiry">Send Enquiry</button>
+          <p class="form-note" id="formSuccess" style="display:none;">✔ Thank you! We'll be in touch within 24 hours.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo" id="site-footer">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="LOGO/SK_LOGO.png" alt="SK Enterprises" class="footer__logo" />
+        <p>Premium garment accessories — crafted with purpose, delivered with pride.</p>
+        <div class="footer__tagline">Quality · Trust · Growth</div>
+      </div>
+      <div class="footer__nav">
+        <h4>Company</h4>
+        <a href="#about">About Us</a>
+        <a href="#products">Products</a>
+        <a href="#why-us">Why Us</a>
+        <a href="#team">Leadership</a>
+      </div>
+      <div class="footer__nav">
+        <h4>Products</h4>
+        <a href="#products">Shoulder Pads</a>
+        <a href="#products">Coat Hangers</a>
+        <a href="#products">Bra Cups</a>
+        <a href="#products">Chest Pieces</a>
+      </div>
+      <div class="footer__contact-block">
+        <h4>Get in Touch</h4>
+        <a href="mailto:theskenterprises9@gmail.com">theskenterprises9@gmail.com</a>
+        <a href="tel:9891101357">+91 98911 01357</a>
+        <span>B-106, 1st Floor, DSIDC Bawana,<br/>New Delhi – 110040</span>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2024 SK Enterprises. All rights reserved.</span>
+      <span class="footer__credit">Garment Accessories · New Delhi</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

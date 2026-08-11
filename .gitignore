@@ -1,0 +1,32 @@
+# ─── OS FILES ───────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# ─── NODE / BACKEND ─────────────────────────
+backend/node_modules/
+backend/.env
+backend/data/enquiries.json
+backend/data/feedback.json
+
+# ─── ENVIRONMENT / SECRETS ──────────────────
+.env
+*.env
+*.env.local
+*.env.production
+
+# ─── EDITOR ─────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ─── LOGS ───────────────────────────────────
+*.log
+npm-debug.log*
+
+# ─── TEMP FILES ─────────────────────────────
+*.tmp
+*.bak
+*.swp
