@@ -29,39 +29,39 @@ SK Enterprises is a New Delhi–based garment accessories company specialising i
 ```
 projexct1/
 ├── index.html              # Main landing page
-├── style.css               # All styles & design system
+├── style.css               # Main site styles
 ├── script.js               # Scroll animations & interactions
-├── README.md               # This file
+├── README.md               # Project documentation
+├── AI_RULES.md             # AI workflow rules and quality guidance
+├── d journal               # Detailed work journal and git status log
+├── d journal simple        # Human-friendly summary of work done
 ├── .gitignore              # Git ignore rules
-│
-├── LOGO/                   # Brand assets
-│   ├── SK_LOGO.png
-│   ├── SK_VISITING CARD.png
-│   ├── SK_3D CARD.png
-│   ├── sk card.png
-│   └── visiting card back.png
-│
-├── products/               # Product images
-│   ├── shoulderpad/        # All shoulder pad variants
-│   │   ├── SW-12-HILSON/
-│   │   ├── SW-OR-TF-6/
-│   │   ├── lm-10/
-│   │   ├── lm-12/
-│   │   ├── lm-8/
-│   │   ├── nw-8/
-│   │   ├── sf-12-hilson/
-│   │   └── sw-12/
-│   ├── hangers/            # Coat hanger products
-│   └── bracups/            # Bra cup products
-│
-└── backend/                # Node.js API server
-    ├── server.js           # Express server (contact form + feedback)
-    ├── package.json        # Dependencies
-    ├── .env.example        # Environment variable template
-    └── data/               # Local data storage
-        ├── enquiries.json  # Customer enquiries
-        └── feedback.json   # Customer feedback
+├── admin.html              # Admin page prototype
+├── admin.css               # Admin page styles
+├── admin.js                # Admin page interactions
+├── animation/              # Animation assets and support files
+├── backend/                # Node.js API server
+│   ├── server.js           # Express API server
+│   ├── package.json        # Server dependencies
+│   ├── .env.example        # Environment configuration template
+│   └── data/               # Local JSON storage
+│       ├── enquiries.json  # Customer enquiries
+│       └── feedback.json   # Customer feedback
+├── images/                 # Media assets
+│   ├── LOGO/               # Branding and logo assets
+│   └── products/           # Product gallery images
+│       ├── bracups/
+│       ├── chest piece/
+│       ├── hangers/
+│       └── shoulderpad/
+└── README.md
 ```
+
+### 📂 Useful Files
+- `AI_RULES.md` — AI work rules, quality checks, and journaling requirements.
+- `d journal` — detailed activity log with timestamps, git status, and findings.
+- `d journal simple` — concise, human-friendly summary of recent work.
+- `backend/.env.example` — copy to `backend/.env` and fill in email/admin values.
 
 ---
 
@@ -117,7 +117,11 @@ App Password, then set `SUPPORT_EMAIL` to the monitored support inbox. Visit
 - 🎬 **Scroll-driven suit disassembly animation** — coat separates into shoulder pads, hanger, bra cups
 - 📦 **Product catalogue** with tab switcher (Shoulder Pads / Hangers / Bra Cups)
 - 📬 **Contact & Enquiry form** with backend API integration
-- 💬 **Customer feedback** storage
+- 💬 **Customer feedback** storage and approval workflow
+- 🛠️ **Backend admin APIs** for enquiries, feedback, and review approval
+- 📂 **Asset organization** with separate image and animation directories
+- 🧠 **AI workflow guidance** included via `AI_RULES.md`
+- 📝 **Project journaling** in `d journal` and `d journal simple`
 - 📱 **Fully responsive** — mobile, tablet, desktop
 - ⚡ **Zero dependencies** on frontend — pure HTML/CSS/JS
 - 🎨 **Dark luxury aesthetic** — Gold (#c9a84c) on near-black

@@ -1,0 +1,21 @@
+Simple Work Summary
+===================
+
+Date: 2026-08-12
+Time: 14:36:51
+
+What was done:
+- Added `AI_RULES.md` with quality, review, and journaling rules for AI contributions.
+- Updated `README.md` to clarify asset organization and useful project files.
+- Created `d journal` with git branch and remote status details.
+- Confirmed current branch is `main` and synced with GitHub remote, but local changes are uncommitted.
+
+Current state:
+- Modified: `index.html`
+- Untracked: `d journal`, `d journal simple`, `AI_RULES.md`
+- Git branch: `main`
+- Remote: `origin` pointing to GitHub repository
+- Upload: remote sync is okay, but these files are not pushed yet.
+
+Next step:
+- Commit changes and push to GitHub once the user approves.

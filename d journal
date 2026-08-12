@@ -1,0 +1,71 @@
+Project Journal
+===============
+
+Date: 2026-08-12
+Workspace: c:\Users\hp\Desktop\projexct1
+
+Summary of what was done:
+- Inspected project structure and backend implementation.
+- Retrieved git commit history and current git status.
+- Read backend server code and package manifest.
+- Documented all API routes, required environment variables, and data flow.
+- Confirmed there were no runtime errors from the inspection itself.
+
+Git commit history (latest 20):
+- 8ced537 (HEAD -> main, origin/main, origin/HEAD) fix: point about card to retained asset
+- 82b8b99 fix: retain about card image asset
+- d4ea421 feat: improve enquiry, product detail, and mobile quote flows
+- 8f73f04 fix: complete quote, notification, and admin flows
+- ba2170d feat: B2B Quote Cart, Customer Reviews, Admin Console, and Support Email update
+- e261986 Fix image paths for GitHub Pages
+- e70ad3f Merge GitHub README with website
+- f978ae2 Initial commit
+- ca3fa28 Update website structure and assets
+- 1fdf5b0 SK Enterprises website - first upload
+
+Current git status:
+- Branch: main
+- Remote: origin (https://github.com/shrishubhamkumar1-dev/sk-enterprises.git)
+- Ahead/Behind origin/main: 0 commits ahead, 0 commits behind
+- Working tree: modified index.html, untracked d journal
+- Uploaded to GitHub: main is in sync with origin/main, but local changes are not yet committed or pushed
+
+Backend API routes in backend/server.js:
+- GET  /api/health
+- POST /api/enquiry
+- POST /api/feedback
+- GET  /api/testimonials
+- GET  /api/enquiries   (admin only)
+- GET  /api/feedback    (admin only)
+- POST /api/feedback/approve  (admin only)
+
+Backend data storage:
+- backend/data/enquiries.json
+- backend/data/feedback.json
+
+Backend environment variables used:
+- ADMIN_TOKEN: required for admin routes (/api/enquiries, /api/feedback, /api/feedback/approve)
+- EMAIL_USER: Gmail address used to send emails
+- EMAIL_PASS: Gmail App Password used by Nodemailer
+- SUPPORT_EMAIL / QUOTES_EMAIL / NOTIFY_EMAIL: recipient address for business notifications
+- FEEDBACK_EMAIL: recipient address for new feedback notifications
+- FRONTEND_URL: optional allowed CORS origin
+
+Backend behavior and work model:
+- The server is an Express app using Helmet, CORS, rate limiting, and JSON body parsing.
+- If DATA_DIR does not exist, it is created automatically.
+- enquiry and feedback submissions are stored locally in JSON files.
+- enquiry submissions also send email notifications to the configured support address and a confirmation email to the submitter.
+- feedback is stored locally and can be approved or rejected via admin API.
+- /api/testimonials returns approved feedback or feedback with rating >= 4.
+- Admin access is enforced via an x-admin-token header matching ADMIN_TOKEN.
+
+Warnings / errors discovered in code inspection:
+- If ADMIN_TOKEN is not set, admin routes are disabled and the server logs a warning.
+- If EMAIL_USER or EMAIL_PASS are not set, email delivery is skipped and a warning is logged.
+- There were no actual runtime errors from this inspection, only configuration warnings.
+
+Notes:
+- The project has a frontend static site plus a Node.js backend.
+- The README already documents frontend and backend run steps.
+- No additional code changes were made beyond creating this journal file.
