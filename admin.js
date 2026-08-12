@@ -5,7 +5,7 @@
 
 'use strict';
 
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+const API_BASE = ['', 'localhost', '127.0.0.1'].includes(window.location.hostname)
   ? 'http://localhost:3001'
   : 'https://sk-enterprises-api.onrender.com'; // ← update after backend deploy
 
@@ -31,6 +31,12 @@ const btnRefreshFeedback = document.getElementById('btnRefreshFeedback');
 
 // Auth State
 let adminToken = sessionStorage.getItem('sk_admin_token') || '';
+
+function escapeHtml(value) {
+  const element = document.createElement('div');
+  element.textContent = String(value || '');
+  return element.innerHTML;
+}
 
 // App Initialisation
 if (adminToken) {
@@ -154,16 +160,22 @@ function renderQuotes(quotes) {
     const date = new Date(q.timestamp).toLocaleString('en-IN');
     
     // Cart details
-    let detailsHtml = `<p class="quote-msg">"${q.message || 'No written message.'}"</p>`;
+    let detailsHtml = `<p class="quote-msg">"${escapeHtml(q.message || 'No written message.')}"</p>`;
     if (q.items && q.items.length > 0) {
       let rows = q.items.map(i => `
         <tr>
-          <td>${i.name}</td>
-          <td>${i.category}</td>
+          <td>${escapeHtml(i.name)}</td>
+          <td>${escapeHtml(i.category)}</td>
           <td style="text-align:right; font-weight:bold; color:#c9a84c;">${i.quantity}</td>
         </tr>
       `).join('');
       
+      const specifications = q.items.map(i => [
+        i.customization?.fabric && `Fabric: ${i.customization.fabric}`,
+        i.customization?.size && `Size: ${i.customization.size}`,
+        i.customization?.notes && `Notes: ${i.customization.notes}`,
+      ].filter(Boolean).join(' · ')).filter(Boolean);
+      if (specifications.length) detailsHtml += `<p class="quote-specs">${escapeHtml(specifications.join(' | '))}</p>`;
       detailsHtml += `
         <table class="admin-cart-table">
           <thead>
@@ -182,18 +194,18 @@ function renderQuotes(quotes) {
 
     tr.innerHTML = `
       <td>
-        <span class="quote-id">${q.id}</span>
+        <span class="quote-id">${escapeHtml(q.id)}</span>
         <div class="quote-date">${date}</div>
       </td>
       <td>
-        <span class="cust-name">${q.name}</span>
+        <span class="cust-name">${escapeHtml(q.name)}</span>
         <div class="cust-contact">
           📞 <a href="tel:${q.phone}">${q.phone || 'N/A'}</a><br/>
           ✉ <a href="mailto:${q.email}">${q.email}</a>
         </div>
       </td>
       <td>
-        <span class="badge-prod">${q.product || 'Multiple'}</span>
+        <span class="badge-prod">${escapeHtml(q.product || 'Multiple')}</span>
       </td>
       <td>
         ${detailsHtml}
@@ -239,14 +251,14 @@ function renderReviews(reviews) {
         <div class="quote-date">${date}</div>
       </td>
       <td>
-        <span class="cust-name">${r.name}</span>
-        <span class="cust-contact">${r.email || 'No email provided'}</span>
+        <span class="cust-name">${escapeHtml(r.name)}</span>
+        <span class="cust-contact">${escapeHtml(r.email || 'No email provided')}</span>
       </td>
       <td>
-        <span class="badge-prod">${r.category}</span>
+        <span class="badge-prod">${escapeHtml(r.category)}</span>
       </td>
       <td>
-        <p class="quote-msg">"${r.feedback}"</p>
+        <p class="quote-msg">"${escapeHtml(r.feedback)}"</p>
       </td>
       <td>
         <div class="status-badge ${reviewStatus}">${reviewStatus}</div>

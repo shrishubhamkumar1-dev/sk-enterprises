@@ -111,19 +111,6 @@
           </svg>
         </div>
 
-        <!-- BRA CUP (bottom, floats down) -->
-        <div class="suit-part suit-bra" id="suitBra">
-          <svg viewBox="0 0 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="suit-svg">
-            <!-- left cup -->
-            <path d="M195 490 Q195 540 240 545 Q260 548 260 545 Q260 548 280 545 Q325 540 325 490 Z" fill="#e8c9a0" stroke="#c9a84c" stroke-width="1.2"/>
-            <!-- divider -->
-            <line x1="260" y1="490" x2="260" y2="545" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
-            <!-- cup shading -->
-            <path d="M195 490 Q220 510 240 510 Q220 525 210 540" fill="none" stroke="#d4b08a" stroke-width="0.8" opacity="0.6"/>
-            <path d="M325 490 Q300 510 280 510 Q300 525 310 540" fill="none" stroke="#d4b08a" stroke-width="0.8" opacity="0.6"/>
-          </svg>
-        </div>
-
       </div><!-- /suit-stage -->
 
       <!-- Floating product cards (appear one by one as scroll happens) -->
@@ -136,24 +123,20 @@
           <img src="images/products/hangers/Plastic-Coat-Hanger.jpg" alt="Coat Hanger" />
           <span>Coat Hangers</span>
         </div>
-        <div class="p-card p-card--bra" id="cardBra">
-          <img src="images/products/bracups/foam-bra-cups.jpg" alt="Bra Cups" />
-          <span>Bra Cups</span>
-        </div>
       </div>
 
       <!-- scroll captions -->
       <div class="caption" id="cap1" aria-live="polite">
-        <span class="cap-label">Crafted for Perfection</span>
-        <p class="cap-text">Every great garment starts from within.</p>
+        <span class="cap-label">Crafted for Precision</span>
+        <p class="cap-text">Build strong garments with tailored finishing details.</p>
       </div>
       <div class="caption cap-fade" id="cap2" aria-live="polite">
-        <span class="cap-label">The Anatomy of Elegance</span>
-        <p class="cap-text">Shoulder Pads · Hangers · Bra Cups</p>
+        <span class="cap-label">Key Components</span>
+        <p class="cap-text">Shoulder Pads · Hangers</p>
       </div>
       <div class="caption cap-fade" id="cap3" aria-live="polite">
-        <span class="cap-label">SK Enterprises</span>
-        <p class="cap-text">Premium garment accessories since inception.</p>
+        <span class="cap-label">Finish with Confidence</span>
+        <p class="cap-text">Use our shoulder pads and hangers for excellent garment structure and finishing.</p>
       </div>
 
       <!-- scroll indicator -->
@@ -678,7 +661,39 @@
         <ul class="cart-items-list" id="cartItemsList"></ul>
       </div>
       <div class="cart-drawer__footer">
+        <button type="button" class="btn btn--whatsapp btn--full" id="whatsAppQuoteBtn">Send Quote on WhatsApp</button>
         <button type="button" class="btn btn--gold btn--full" id="checkoutBtn">Proceed to Quote Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTE CUSTOMIZATION MODAL -->
+  <div class="modal modal--quote" id="quoteModal" aria-hidden="true">
+    <div class="modal__overlay" id="quoteOverlay"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+      <div class="modal__header">
+        <div>
+          <h2 id="quoteModalTitle">Customize Your Quote</h2>
+          <p class="modal__subtitle"><span id="modalItemName"></span> · <small id="modalItemCategory"></small></p>
+        </div>
+        <button type="button" class="modal__close" id="modalCloseQuote" aria-label="Close quote options">×</button>
+      </div>
+      <div class="modal__body">
+        <label for="modalQuantity">Quantity (min 100 units)</label>
+        <input type="number" id="modalQuantity" min="100" step="100" value="100" />
+
+        <label for="modalFabric">Fabric / Finish</label>
+        <input type="text" id="modalFabric" placeholder="e.g. velvet, woven, foam" />
+
+        <label for="modalSize">Size / Specification</label>
+        <input type="text" id="modalSize" placeholder="e.g. 10mm, 12mm, medium" />
+
+        <label for="modalNotes">Additional Notes</label>
+        <textarea id="modalNotes" rows="4" placeholder="Anything else we should know?"></textarea>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--outline" id="modalCancelQuote">Cancel</button>
+        <button type="button" class="btn btn--gold" id="modalAddQuote">Add to Quote</button>
       </div>
     </div>
   </div>
@@ -699,4 +714,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-

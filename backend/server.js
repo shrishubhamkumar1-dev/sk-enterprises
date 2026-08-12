@@ -25,6 +25,11 @@ require('dotenv').config();
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+
+if (!process.env.ADMIN_TOKEN) {
+  console.warn('⚠️ ADMIN_TOKEN not set. Admin routes are disabled until it is configured.');
+}
 
 /* ── DATA DIRECTORY ─────────────────────────────── */
 const DATA_DIR = path.join(__dirname, 'data');
@@ -55,6 +60,25 @@ function saveRecord(filePath, record) {
   const data = readJSON(filePath);
   data.push(record);
   writeJSON(filePath, data);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function requireAdmin(req, res, next) {
+  if (!ADMIN_TOKEN) {
+    return res.status(503).json({ success: false, message: 'Admin access has not been configured.' });
+  }
+  if (req.headers['x-admin-token'] !== ADMIN_TOKEN) {
+    return res.status(401).json({ success: false, message: 'Unauthorised.' });
+  }
+  next();
 }
 
 /* ── EMAIL TRANSPORTER ───────────────────────────── */
@@ -90,6 +114,7 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 /* ── MIDDLEWARE ──────────────────────────────────── */
 app.use(helmet());
+app.disable('x-powered-by');
 
 // CORS — allow requests from your frontend
 const allowedOrigins = [
@@ -158,7 +183,16 @@ app.post('/api/enquiry', limiter, async (req, res) => {
     phone:     sanitise(phone),
     product:   sanitise(product),
     message:   sanitise(message),
-    items:     items && Array.isArray(items) ? items.map(i => ({ name: sanitise(i.name), category: sanitise(i.category), quantity: parseInt(i.quantity) || 1 })) : [],
+    items:     Array.isArray(items) ? items.slice(0, 30).map(i => ({
+      name: sanitise(i.name),
+      category: sanitise(i.category),
+      quantity: Math.min(1000000, Math.max(1, parseInt(i.quantity, 10) || 1)),
+      customization: {
+        fabric: sanitise(i.customization?.fabric),
+        size: sanitise(i.customization?.size),
+        notes: sanitise(i.customization?.notes),
+      },
+    })).filter(i => i.name) : [],
     status:    'new',
   };
 
@@ -185,8 +219,8 @@ app.post('/api/enquiry', limiter, async (req, res) => {
     record.items.forEach(item => {
       itemsHtml += `
         <tr style="border-bottom: 1px solid #c9a84c10;">
-          <td style="padding: 8px 0; color: #f4f0e8;">${item.name}</td>
-          <td style="padding: 8px 0; color: #c9a84c99; text-transform: capitalize;">${item.category}</td>
+          <td style="padding: 8px 0; color: #f4f0e8;">${escapeHtml(item.name)}${item.customization.fabric ? `<br><small>Fabric: ${escapeHtml(item.customization.fabric)}</small>` : ''}${item.customization.size ? `<br><small>Size: ${escapeHtml(item.customization.size)}</small>` : ''}${item.customization.notes ? `<br><small>Notes: ${escapeHtml(item.customization.notes)}</small>` : ''}</td>
+          <td style="padding: 8px 0; color: #c9a84c99; text-transform: capitalize;">${escapeHtml(item.category)}</td>
           <td style="padding: 8px 0; text-align: right; font-weight: bold; color: #c9a84c;">${item.quantity}</td>
         </tr>
       `;
@@ -232,6 +266,18 @@ app.post('/api/enquiry', limiter, async (req, res) => {
       <p style="text-align:center; font-size: 11px; color: #ffffff40; margin-top: 28px;">SK Enterprises · B-106, DSIDC Bawana, New Delhi</p>
     </div>
     `
+  );
+
+  await sendEmail(
+    record.email,
+    `We received your enquiry (${record.id}) | SK Enterprises`,
+    `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:28px;color:#222;">
+      <h1 style="color:#8c6c1d;">Thank you, ${escapeHtml(record.name)}</h1>
+      <p>We have received your enquiry and will contact you within 24 hours.</p>
+      <p><strong>Reference:</strong> ${escapeHtml(record.id)}</p>
+      ${record.items.length ? `<p><strong>Requested items:</strong></p><ul>${record.items.map(item => `<li>${escapeHtml(item.name)} — ${item.quantity} units</li>`).join('')}</ul>` : ''}
+      <p>SK Enterprises<br>B-106, DSIDC Bawana, New Delhi</p>
+    </div>`
   );
 
   res.status(201).json({
@@ -318,21 +364,13 @@ app.get('/api/testimonials', (_req, res) => {
 });
 
 /* ── GET /api/enquiries — View all enquiries (Admin) ── */
-app.get('/api/enquiries', (req, res) => {
-  const token = req.headers['x-admin-token'];
-  if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
-    return res.status(401).json({ success: false, message: 'Unauthorised.' });
-  }
+app.get('/api/enquiries', requireAdmin, (_req, res) => {
   const data = readJSON(ENQUIRIES_FILE);
   res.json({ success: true, count: data.length, data });
 });
 
 /* ── POST /api/feedback/approve — Approve review (Admin) ── */
-app.post('/api/feedback/approve', (req, res) => {
-  const token = req.headers['x-admin-token'];
-  if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
-    return res.status(401).json({ success: false, message: 'Unauthorised.' });
-  }
+app.post('/api/feedback/approve', requireAdmin, (req, res) => {
   const { id, approve } = req.body;
   if (!id) return res.status(400).json({ success: false, message: 'Review ID is required.' });
 
@@ -346,11 +384,7 @@ app.post('/api/feedback/approve', (req, res) => {
 });
 
 /* ── GET /api/feedback — View all feedback (Admin) ── */
-app.get('/api/feedback', (req, res) => {
-  const token = req.headers['x-admin-token'];
-  if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
-    return res.status(401).json({ success: false, message: 'Unauthorised.' });
-  }
+app.get('/api/feedback', requireAdmin, (_req, res) => {
   const data = readJSON(FEEDBACK_FILE);
   const avg  = data.length
     ? (data.reduce((s, r) => s + r.rating, 0) / data.length).toFixed(1)

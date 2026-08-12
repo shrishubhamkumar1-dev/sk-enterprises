@@ -44,7 +44,7 @@ mobileMenu.querySelectorAll('a').forEach(link => {
     0.00 – 0.20  →  still assembled, caption 1 visible
     0.20 – 0.45  →  hanger floats up, shoulders split outward  (cap 2)
     0.45 – 0.70  →  coat fades + slides down, chest piece revealed  (cap 2→3)
-    0.70 – 0.90  →  chest fades, bra cups appear at bottom  (cap 3)
+    0.70 – 0.90  →  chest fades, final fit details come forward  (cap 3)
     0.90 – 1.00  →  product cards pop in, final assembly view
 */
 
@@ -53,7 +53,6 @@ const suitChest      = document.getElementById('suitChest');
 const shoulderLeft   = document.getElementById('shoulderLeft');
 const shoulderRight  = document.getElementById('shoulderRight');
 const suitHanger     = document.getElementById('suitHanger');
-const suitBra        = document.getElementById('suitBra');
 
 const cap1           = document.getElementById('cap1');
 const cap2           = document.getElementById('cap2');
@@ -62,7 +61,6 @@ const cap3           = document.getElementById('cap3');
 const productReveal  = document.getElementById('productReveal');
 const cardShoulder   = document.getElementById('cardShoulder');
 const cardHanger     = document.getElementById('cardHanger');
-const cardBra        = document.getElementById('cardBra');
 
 const heroSection    = document.getElementById('hero');
 const heroSpacer     = document.querySelector('.hero__spacer');
@@ -143,14 +141,6 @@ function onScroll() {
     setSuitTransform(suitChest, 0, 0, sc, op);
   }
 
-  /* ── BRA CUPS  (rise from bottom) ── */
-  {
-    const t = easeOut(mapRange(prog, 0.68, 0.88));
-    const ty = lerp(60, 0, t);
-    const op = lerp(0, 1, t);
-    setSuitTransform(suitBra, 0, ty, 1, op);
-  }
-
   /* ── PRODUCT REVEAL CARDS ── */
   const showCards = prog >= 0.88;
   productReveal.classList.toggle('visible', showCards);
@@ -159,11 +149,9 @@ function onScroll() {
     const t = mapRange(prog, 0.88, 0.97);
     cardShoulder.classList.toggle('show', t > 0.0);
     cardHanger  .classList.toggle('show', t > 0.33);
-    cardBra     .classList.toggle('show', t > 0.66);
   } else {
     cardShoulder.classList.remove('show');
     cardHanger  .classList.remove('show');
-    cardBra     .classList.remove('show');
   }
 }
 
@@ -216,7 +204,7 @@ document.querySelectorAll('.reveal-child').forEach(el => io.observe(el));
 
 /* ─── CONTACT FORM SUBMIT ───────────────────────── */
 // Change this to your deployed backend URL when live on Render/Railway
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+const API_BASE = ['', 'localhost', '127.0.0.1'].includes(window.location.hostname)
   ? 'http://localhost:3001'
   : 'https://sk-enterprises-api.onrender.com'; // ← update after backend deploy
 
@@ -289,7 +277,13 @@ contactForm.addEventListener('submit', async (e) => {
 });
 
 /* ─── B2B QUOTE CART SYSTEM ─────────────────────── */
-let cart = JSON.parse(localStorage.getItem('sk_cart')) || [];
+let cart = [];
+try {
+  const savedCart = JSON.parse(localStorage.getItem('sk_cart'));
+  cart = Array.isArray(savedCart) ? savedCart : [];
+} catch {
+  localStorage.removeItem('sk_cart');
+}
 
 const cartDrawer       = document.getElementById('cartDrawer');
 const cartOverlay      = document.getElementById('cartOverlay');
@@ -299,14 +293,34 @@ const cartCount        = document.getElementById('cartCount');
 const cartItemsList    = document.getElementById('cartItemsList');
 const cartEmptyMsg     = document.getElementById('cartEmptyMsg');
 const checkoutBtn      = document.getElementById('checkoutBtn');
+const whatsAppQuoteBtn = document.getElementById('whatsAppQuoteBtn');
 
 const cartSummaryBox   = document.getElementById('cartSummaryBox');
 const cartSummaryList  = document.getElementById('cartSummaryList');
 const fproductGroup    = document.getElementById('fproductGroup');
 
+const quoteModal         = document.getElementById('quoteModal');
+const quoteOverlay       = document.getElementById('quoteOverlay');
+const modalItemName      = document.getElementById('modalItemName');
+const modalItemCategory  = document.getElementById('modalItemCategory');
+const modalQuantity      = document.getElementById('modalQuantity');
+const modalFabric        = document.getElementById('modalFabric');
+const modalSize          = document.getElementById('modalSize');
+const modalNotes         = document.getElementById('modalNotes');
+const modalAddQuote      = document.getElementById('modalAddQuote');
+const modalCloseQuote    = document.getElementById('modalCloseQuote');
+const modalCancelQuote   = document.getElementById('modalCancelQuote');
+let pendingQuoteItem     = null;
+
 function saveCart() {
   localStorage.setItem('sk_cart', JSON.stringify(cart));
   updateCartUI();
+}
+
+function escapeHtml(value) {
+  const element = document.createElement('div');
+  element.textContent = String(value || '');
+  return element.innerHTML;
 }
 
 function getCartItems() {
@@ -320,7 +334,7 @@ function clearCart() {
 
 function updateCartUI() {
   // Update badge count
-  const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
   cartCount.textContent = totalCount > 1000 ? (totalCount / 1000).toFixed(1) + 'k' : totalCount;
   floatingCartBtn.classList.toggle('has-items', cart.length > 0);
 
@@ -329,11 +343,13 @@ function updateCartUI() {
   if (cart.length === 0) {
     cartEmptyMsg.style.display = 'block';
     checkoutBtn.style.display = 'none';
+    whatsAppQuoteBtn.style.display = 'none';
     cartSummaryBox.style.display = 'none';
     if (fproductGroup) fproductGroup.style.display = 'block';
   } else {
     cartEmptyMsg.style.display = 'none';
     checkoutBtn.style.display = 'block';
+    whatsAppQuoteBtn.style.display = 'block';
     if (fproductGroup) fproductGroup.style.display = 'none';
     cartSummaryBox.style.display = 'block';
     
@@ -343,10 +359,17 @@ function updateCartUI() {
       // For cart drawer
       const li = document.createElement('li');
       li.className = 'cart-item';
+      const customizationText = item.customization ? `
+          <div class="cart-item__meta">
+            ${item.customization.fabric ? `<span>Fabric: ${escapeHtml(item.customization.fabric)}</span>` : ''}
+            ${item.customization.size ? `<span>Size: ${escapeHtml(item.customization.size)}</span>` : ''}
+            ${item.customization.notes ? `<span>${escapeHtml(item.customization.notes)}</span>` : ''}
+          </div>` : '';
       li.innerHTML = `
         <div class="cart-item__info">
-          <span class="cart-item__name">${item.name}</span>
-          <span class="cart-item__cat">${item.category}</span>
+          <span class="cart-item__name">${escapeHtml(item.name)}</span>
+          <span class="cart-item__cat">${escapeHtml(item.category)}</span>
+          ${customizationText}
         </div>
         <div class="cart-item__actions">
           <button type="button" class="qty-btn" onclick="adjustQty(${index}, -100)">-</button>
@@ -359,7 +382,7 @@ function updateCartUI() {
 
       // For checkout summary
       const summaryLi = document.createElement('li');
-      summaryLi.innerHTML = `<strong>${item.name}</strong> (${item.quantity} units)`;
+      summaryLi.innerHTML = `<strong>${escapeHtml(item.name)}</strong> (${item.quantity} units)`;
       cartSummaryList.appendChild(summaryLi);
     });
   }
@@ -378,21 +401,71 @@ window.removeFromCart = (index) => {
 
 // Add to Cart handler
 document.querySelectorAll('.btn--add-quote').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    const name = btn.dataset.name;
-    const category = btn.dataset.category;
-    
-    // Check if already in cart
-    const existing = cart.find(item => item.name === name);
-    if (existing) {
-      existing.quantity += 100;
-    } else {
-      cart.push({ name, category, quantity: 500 }); // Default B2B qty 500
-    }
-    
-    saveCart();
-    
-    // Animation effect on button
+  btn.addEventListener('click', () => {
+    const item = {
+      name: btn.dataset.name,
+      category: btn.dataset.category,
+      quantity: 100,
+      customization: {
+        fabric: '',
+        size: '',
+        notes: '',
+      },
+    };
+    openQuoteModal(item);
+  });
+});
+
+function openQuoteModal(item) {
+  pendingQuoteItem = item;
+  modalItemName.textContent     = item.name;
+  modalItemCategory.textContent = item.category;
+  modalQuantity.value           = item.quantity;
+  modalFabric.value             = '';
+  modalSize.value               = '';
+  modalNotes.value              = '';
+  quoteModal.classList.add('open');
+  quoteModal.setAttribute('aria-hidden', 'false');
+  modalQuantity.focus();
+}
+
+function closeQuoteModal() {
+  quoteModal.classList.remove('open');
+  quoteModal.setAttribute('aria-hidden', 'true');
+  pendingQuoteItem = null;
+}
+
+modalCloseQuote.addEventListener('click', closeQuoteModal);
+modalCancelQuote.addEventListener('click', closeQuoteModal);
+quoteOverlay.addEventListener('click', closeQuoteModal);
+
+modalAddQuote.addEventListener('click', () => {
+  if (!pendingQuoteItem) return;
+  const quantity = Number(modalQuantity.value) || 0;
+  if (quantity < 100) {
+    modalQuantity.focus();
+    return;
+  }
+
+  const customization = {
+    fabric: modalFabric.value.trim(),
+    size: modalSize.value.trim(),
+    notes: modalNotes.value.trim(),
+  };
+
+  cart.push({
+    name: pendingQuoteItem.name,
+    category: pendingQuoteItem.category,
+    quantity,
+    customization,
+  });
+
+  const productName = pendingQuoteItem.name;
+  saveCart();
+  closeQuoteModal();
+
+  const btn = document.querySelector(`.btn--add-quote[data-name="${CSS.escape(productName)}"]`);
+  if (btn) {
     const originalText = btn.textContent;
     btn.textContent = '✓ Added';
     btn.style.backgroundColor = '#10b981';
@@ -402,10 +475,9 @@ document.querySelectorAll('.btn--add-quote').forEach(btn => {
       btn.style.backgroundColor = '';
       btn.style.borderColor = '';
     }, 1000);
+  }
 
-    // Open cart drawer automatically to show addition
-    openCart();
-  });
+  openCart();
 });
 
 function openCart() {
@@ -427,6 +499,27 @@ checkoutBtn.addEventListener('click', () => {
   const contactSec = document.getElementById('contact');
   const top = contactSec.getBoundingClientRect().top + window.scrollY - 80;
   window.scrollTo({ top, behavior: 'smooth' });
+});
+
+whatsAppQuoteBtn.addEventListener('click', () => {
+  if (!cart.length) return;
+  const items = cart.map(item => {
+    const details = [
+      item.customization?.fabric && `Fabric: ${item.customization.fabric}`,
+      item.customization?.size && `Size: ${item.customization.size}`,
+      item.customization?.notes && `Notes: ${item.customization.notes}`,
+    ].filter(Boolean);
+    return `- ${item.name} (${item.category}): ${item.quantity} units${details.length ? ` [${details.join('; ')}]` : ''}`;
+  }).join('\n');
+  const message = `Hello SK Enterprises, I would like a bulk quote for:\n\n${items}\n\nPlease contact me with pricing and availability.`;
+  window.open(`https://wa.me/919891101357?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (quoteModal.classList.contains('open')) closeQuoteModal();
+  if (cartDrawer.classList.contains('open')) closeCart();
+  if (reviewModal?.classList.contains('open')) closeReviewModal();
 });
 
 /* ─── TESTIMONIALS SLIDER & REVIEWS ──────────────── */
