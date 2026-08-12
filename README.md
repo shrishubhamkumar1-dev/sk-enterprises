@@ -31,14 +31,7 @@ projexct1/
 ├── index.html              # Main landing page
 ├── style.css               # Main site styles
 ├── script.js               # Scroll animations & interactions
-├── README.md               # Project documentation
-├── AI_RULES.md             # AI workflow rules and quality guidance
-├── d journal               # Detailed work journal and git status log
-├── d journal simple        # Human-friendly summary of work done
 ├── .gitignore              # Git ignore rules
-├── admin.html              # Admin page prototype
-├── admin.css               # Admin page styles
-├── admin.js                # Admin page interactions
 ├── animation/              # Animation assets and support files
 ├── backend/                # Node.js API server
 │   ├── server.js           # Express API server
@@ -54,13 +47,20 @@ projexct1/
 │       ├── chest piece/
 │       ├── hangers/
 │       └── shoulderpad/
-└── README.md
+├── admin/                  # Admin dashboard files
+│   ├── admin.html          # Admin page prototype
+│   ├── admin.css           # Admin page styles
+│   └── admin.js            # Admin page interactions
+└── docs/                   # Documentation and AI workflow files
+    ├── AI_RULES.md         # AI workflow rules and quality guidance
+    ├── d journal           # Detailed work journal and git status log
+    └── d journal simple    # Human-friendly summary of work done
 ```
 
 ### 📂 Useful Files
-- `AI_RULES.md` — AI work rules, quality checks, and journaling requirements.
-- `d journal` — detailed activity log with timestamps, git status, and findings.
-- `d journal simple` — concise, human-friendly summary of recent work.
+- `docs/AI_RULES.md` — AI work rules, quality checks, and journaling requirements.
+- `docs/d journal` — detailed activity log with timestamps, git status, and findings.
+- `docs/d journal simple` — concise, human-friendly summary of recent work.
 - `backend/.env.example` — copy to `backend/.env` and fill in email/admin values.
 
 ---

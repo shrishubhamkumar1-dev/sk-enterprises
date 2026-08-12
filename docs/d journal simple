@@ -1,0 +1,22 @@
+Simple Work Summary
+===================
+
+Date: 2026-08-12
+Time: 14:36:51
+
+What was done:
+- Added `AI_RULES.md` with quality, review, and journaling rules for AI contributions.
+- Updated `README.md` to clarify asset organization and useful project files.
+- Created `d journal` with git branch and remote status details.
+- Confirmed current branch is `main` and synced with GitHub remote, but local changes are uncommitted.
+
+Current state:
+- Reorganized: admin files moved to `admin/`
+- Reorganized: docs and journal files moved to `docs/`
+- Updated: `README.md` to describe the new directories
+- Git branch: `main`
+- Remote: `origin` pointing to GitHub repository
+- Upload: previous commit `b5bce6b` pushed; this change still needs commit and push.
+
+Next step:
+- Commit the new structure and push to GitHub.
