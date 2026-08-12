@@ -127,16 +127,16 @@
 
       <!-- scroll captions -->
       <div class="caption" id="cap1" aria-live="polite">
-        <span class="cap-label">Crafted for Precision</span>
-        <p class="cap-text">Build strong garments with tailored finishing details.</p>
+        <span class="cap-label">Made for the inside</span>
+        <p class="cap-text">The architecture of a perfectly tailored garment.</p>
       </div>
       <div class="caption cap-fade" id="cap2" aria-live="polite">
-        <span class="cap-label">Key Components</span>
-        <p class="cap-text">Shoulder Pads · Hangers</p>
+        <span class="cap-label">Precision components</span>
+        <p class="cap-text">Structure, suspended in motion.</p>
       </div>
       <div class="caption cap-fade" id="cap3" aria-live="polite">
-        <span class="cap-label">Finish with Confidence</span>
-        <p class="cap-text">Use our shoulder pads and hangers for excellent garment structure and finishing.</p>
+        <span class="cap-label">Built to belong</span>
+        <p class="cap-text">Designed to hold its shape. Crafted to elevate yours.</p>
       </div>
 
       <!-- scroll indicator -->
@@ -171,7 +171,7 @@
           <a href="#contact" class="btn btn--gold mt-2">Enquire Now</a>
         </div>
         <div class="about__card reveal-child">
-          <img src="images/LOGO/SK_VISITING CARD.png" alt="SK Enterprises Visiting Card" class="about__card-img" />
+          <img src="animation/SK_VISITING CARD.png" alt="SK Enterprises Visiting Card" class="about__card-img" />
           <div class="about__stats">
             <div class="stat">
               <span class="stat__num">3</span>
@@ -668,6 +668,27 @@
   </div>
 
   <!-- QUOTE CUSTOMIZATION MODAL -->
+  <div class="product-modal" id="productModal" aria-hidden="true">
+    <div class="product-modal__overlay" id="productModalOverlay"></div>
+    <section class="product-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" aria-describedby="productModalDescription" tabindex="-1">
+      <button type="button" class="product-modal__close" id="productModalClose" aria-label="Close product details">×</button>
+      <div class="product-modal__gallery" aria-label="Product image gallery">
+        <img id="productModalImage" src="" alt="" />
+        <div class="product-modal__thumbs" id="productModalThumbs" aria-label="Choose product image"></div>
+      </div>
+      <div class="product-modal__details">
+        <p class="product-modal__eyebrow" id="productModalCategory"></p>
+        <h2 id="productModalTitle"></h2>
+        <p id="productModalDescription"></p>
+        <div class="product-modal__meta">
+          <div><span>Order type</span><strong id="productModalType">Bulk quote</strong></div>
+          <div><span>Minimum order</span><strong>100 units</strong></div>
+        </div>
+        <button type="button" class="btn btn--gold" id="productModalAddQuote">Add to Quote</button>
+      </div>
+    </section>
+  </div>
+
   <div class="modal modal--quote" id="quoteModal" aria-hidden="true">
     <div class="modal__overlay" id="quoteOverlay"></div>
     <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">

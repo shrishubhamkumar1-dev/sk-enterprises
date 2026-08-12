@@ -81,10 +81,16 @@ Then open: **http://localhost:8080**
 ```bash
 cd backend
 npm install
-cp .env.example .env        # Fill in your email credentials
+copy .env.example .env      # Windows: fill in your email credentials
 node server.js
 ```
 Backend runs on: **http://localhost:3001**
+
+The enquiry form sends requests directly to `SUPPORT_EMAIL`; visitors never need
+to open their own email app. In `backend/.env`, set `EMAIL_USER` and its Gmail
+App Password, then set `SUPPORT_EMAIL` to the monitored support inbox. Visit
+`http://localhost:3001/api/health` after starting the backend and confirm that
+`email.configured` is `true` and `email.status` becomes `ready`.
 
 ---
 

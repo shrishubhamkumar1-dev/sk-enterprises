@@ -83,6 +83,7 @@ function requireAdmin(req, res, next) {
 
 /* ── EMAIL TRANSPORTER ───────────────────────────── */
 let transporter = null;
+let emailStatus = process.env.EMAIL_USER && process.env.EMAIL_PASS ? 'checking' : 'not_configured';
 
 if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
   transporter = nodemailer.createTransport({
@@ -93,22 +94,38 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
     },
   });
   console.log('✅ Email transporter configured');
+  transporter.verify()
+    .then(() => {
+      emailStatus = 'ready';
+      console.log('✅ Email SMTP connection verified');
+    })
+    .catch(err => {
+      emailStatus = 'error';
+      console.error(`⚠️  Email SMTP verification failed: ${err.message}`);
+    });
 } else {
   console.warn('⚠️  EMAIL_USER / EMAIL_PASS not set — emails will be skipped (data still saved)');
 }
 
-async function sendEmail(toEmail, subject, htmlBody) {
-  if (!transporter) return;
+async function sendEmail(toEmail, subject, htmlBody, replyTo) {
+  if (!transporter || !isValidEmail(toEmail)) {
+    console.error('Email was not sent: SMTP or a valid recipient email is not configured.');
+    return false;
+  }
   try {
     await transporter.sendMail({
       from:    `"SK Enterprises Website" <${process.env.EMAIL_USER}>`,
       to:      toEmail,
+      replyTo: replyTo && isValidEmail(replyTo) ? replyTo : undefined,
       subject,
       html:    htmlBody,
     });
     console.log(`📧 Email sent to ${toEmail}: ${subject}`);
+    return true;
   } catch (err) {
     console.error('Email error:', err.message);
+    emailStatus = 'error';
+    return false;
   }
 }
 
@@ -145,6 +162,7 @@ const limiter = rateLimit({
 const isValidEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e));
 const isValidPhone = p => !p || /^[\d\s\+\-()]{7,15}$/.test(String(p));
 const sanitise     = s => String(s || '').trim().slice(0, 500).replace(/[<>]/g, '');
+const getSupportEmail = () => process.env.SUPPORT_EMAIL || process.env.QUOTES_EMAIL || process.env.NOTIFY_EMAIL || process.env.EMAIL_USER;
 
 /* ══════════════════════════════════════════════════
    ROUTES
@@ -156,6 +174,10 @@ app.get('/api/health', (_req, res) => {
     success: true,
     status:  'SK Enterprises API is running 🚀',
     time:    new Date().toISOString(),
+    email: {
+      configured: Boolean(transporter && getSupportEmail()),
+      status: emailStatus,
+    },
   });
 });
 
@@ -233,8 +255,8 @@ app.post('/api/enquiry', limiter, async (req, res) => {
   }
 
   // Send email notification
-  const recipient = process.env.QUOTES_EMAIL || process.env.NOTIFY_EMAIL || process.env.EMAIL_USER;
-  await sendEmail(
+  const recipient = getSupportEmail();
+  const businessEmailSent = await sendEmail(
     recipient,
     `🎩 New Enquiry — ${record.name} | SK Enterprises Website`,
     `
@@ -265,9 +287,11 @@ app.post('/api/enquiry', limiter, async (req, res) => {
       </div>
       <p style="text-align:center; font-size: 11px; color: #ffffff40; margin-top: 28px;">SK Enterprises · B-106, DSIDC Bawana, New Delhi</p>
     </div>
-    `
+    `,
+    record.email
   );
 
+  // A confirmation is helpful but must never prevent the business from receiving the enquiry.
   await sendEmail(
     record.email,
     `We received your enquiry (${record.id}) | SK Enterprises`,
@@ -279,6 +303,14 @@ app.post('/api/enquiry', limiter, async (req, res) => {
       <p>SK Enterprises<br>B-106, DSIDC Bawana, New Delhi</p>
     </div>`
   );
+
+  if (!businessEmailSent) {
+    return res.status(503).json({
+      success: false,
+      message: 'Your request was recorded, but our email service is unavailable. Please try again shortly.',
+      id: record.id,
+    });
+  }
 
   res.status(201).json({
     success: true,
@@ -320,7 +352,7 @@ app.post('/api/feedback', limiter, async (req, res) => {
   // Stars string
   const stars = '⭐'.repeat(record.rating) + '☆'.repeat(5 - record.rating);
 
-  const recipient = process.env.FEEDBACK_EMAIL || process.env.NOTIFY_EMAIL || process.env.EMAIL_USER;
+  const recipient = process.env.FEEDBACK_EMAIL || getSupportEmail();
   await sendEmail(
     recipient,
     `💬 New Feedback ${stars} — ${record.name} | SK Enterprises`,

@@ -202,6 +202,109 @@ const io = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.reveal-child').forEach(el => io.observe(el));
 
+/* ─── PRODUCT QUICK VIEW ────────────────────────── */
+const productModal = document.getElementById('productModal');
+const productModalOverlay = document.getElementById('productModalOverlay');
+const productModalClose = document.getElementById('productModalClose');
+const productModalDialog = productModal?.querySelector('.product-modal__dialog');
+const productModalImage = document.getElementById('productModalImage');
+const productModalThumbs = document.getElementById('productModalThumbs');
+const productModalCategory = document.getElementById('productModalCategory');
+const productModalTitle = document.getElementById('productModalTitle');
+const productModalDescription = document.getElementById('productModalDescription');
+const productModalType = document.getElementById('productModalType');
+const productModalAddQuote = document.getElementById('productModalAddQuote');
+let activeProductCard = null;
+
+const productGallery = {
+  'prod-sw12hilson': ['images/products/shoulderpad/SW-12-HILSON/1.jpeg'],
+  'prod-swortf6': ['images/products/shoulderpad/SW-OR-TF-6/1.jpeg', 'images/products/shoulderpad/SW-OR-TF-6/2.jpeg', 'images/products/shoulderpad/SW-OR-TF-6/3.jpeg'],
+  'prod-lm10': ['images/products/shoulderpad/lm-10/LM-10.jpeg', 'images/products/shoulderpad/lm-10/WhatsApp Image 2026-08-09 at 4.59.39 PM.jpeg', 'images/products/shoulderpad/lm-10/3.jpeg', 'images/products/shoulderpad/lm-10/4.jpeg'],
+  'prod-lm12': ['images/products/shoulderpad/lm-12/1.jpeg', 'images/products/shoulderpad/lm-12/2.jpeg', 'images/products/shoulderpad/lm-12/3.jpeg'],
+  'prod-lm8': ['images/products/shoulderpad/lm-8/1.jpeg', 'images/products/shoulderpad/lm-8/2.jpeg'],
+  'prod-nw8': ['images/products/shoulderpad/nw-8/1.jpeg', 'images/products/shoulderpad/nw-8/2.jpeg'],
+  'prod-sf12hilson': ['images/products/shoulderpad/sf-12-hilson/1.jpeg', 'images/products/shoulderpad/sf-12-hilson/2.jpeg', 'images/products/shoulderpad/sf-12-hilson/3.jpeg', 'images/products/shoulderpad/sf-12-hilson/4.jpeg'],
+  'prod-sw12': ['images/products/shoulderpad/sw-12/1.jpeg', 'images/products/shoulderpad/sw-12/2.jpeg', 'images/products/shoulderpad/sw-12/3.jpeg', 'images/products/shoulderpad/sw-12/4.jpeg'],
+  'prod-plastic-hanger': ['images/products/hangers/Plastic-Coat-Hanger.jpg'],
+  'prod-hanger-h1': ['images/products/hangers/H1.avif'],
+  'prod-foam-bracup': ['images/products/bracups/foam-bra-cups.jpg'],
+  'prod-moulded-bracup': ['images/products/bracups/514VqJf05ZS._AC_UY1100_.jpg'],
+};
+
+function setProductModalImage(images, imageIndex) {
+  const image = images[imageIndex];
+  productModalImage.src = image;
+  productModalImage.alt = `${productModalTitle.textContent} — image ${imageIndex + 1}`;
+  productModalThumbs.querySelectorAll('button').forEach((button, index) => {
+    const selected = index === imageIndex;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-current', selected ? 'true' : 'false');
+  });
+}
+
+function openProductModal(card) {
+  const name = card.querySelector('.prod-card__name')?.textContent.trim() || 'Product';
+  const description = card.querySelector('.prod-card__desc')?.textContent.trim() || '';
+  const quoteButton = card.querySelector('.btn--add-quote');
+  const category = quoteButton?.dataset.category || 'Product';
+  const isManufactured = card.querySelector('.prod-badge')?.textContent.trim() === 'Manufacturing';
+  const images = productGallery[card.id] || [card.querySelector('img').src];
+
+  activeProductCard = card;
+  productModalTitle.textContent = name;
+  productModalDescription.textContent = description;
+  productModalCategory.textContent = category;
+  productModalType.textContent = isManufactured ? 'Made to specification' : 'Bulk supply';
+  productModalThumbs.innerHTML = '';
+  images.forEach((src, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'product-modal__thumb';
+    button.setAttribute('aria-label', `Show image ${index + 1} of ${images.length}`);
+    button.innerHTML = `<img src="${src}" alt="" />`;
+    button.addEventListener('click', () => setProductModalImage(images, index));
+    productModalThumbs.appendChild(button);
+  });
+  setProductModalImage(images, 0);
+  productModal.classList.add('open');
+  productModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+  productModalDialog.focus();
+}
+
+function closeProductModal() {
+  if (!productModal?.classList.contains('open')) return;
+  productModal.classList.remove('open');
+  productModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  activeProductCard?.focus();
+  activeProductCard = null;
+}
+
+document.querySelectorAll('.prod-card').forEach(card => {
+  const imageWrap = card.querySelector('.prod-card__img-wrap');
+  imageWrap.tabIndex = 0;
+  imageWrap.setAttribute('role', 'button');
+  imageWrap.setAttribute('aria-label', `View details for ${card.querySelector('.prod-card__name')?.textContent.trim() || 'product'}`);
+  card.addEventListener('click', event => {
+    if (!event.target.closest('.btn--add-quote')) openProductModal(card);
+  });
+  imageWrap.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openProductModal(card);
+    }
+  });
+});
+
+productModalClose?.addEventListener('click', closeProductModal);
+productModalOverlay?.addEventListener('click', closeProductModal);
+productModalAddQuote?.addEventListener('click', () => {
+  const quoteButton = activeProductCard?.querySelector('.btn--add-quote');
+  closeProductModal();
+  quoteButton?.click();
+});
+
 /* ─── CONTACT FORM SUBMIT ───────────────────────── */
 // Change this to your deployed backend URL when live on Render/Railway
 const API_BASE = ['', 'localhost', '127.0.0.1'].includes(window.location.hostname)
@@ -258,18 +361,9 @@ contactForm.addEventListener('submit', async (e) => {
       throw new Error(data.message || 'Something went wrong.');
     }
   } catch (err) {
-    // Fallback: open mailto if backend is not running yet
-    console.warn('Backend not available, using mailto fallback:', err.message);
-    formSuccess.textContent   = '✔ Opening your email client…';
+    console.error('Enquiry submission failed:', err.message);
+    formSuccess.textContent   = 'We could not send your request right now. Please try again in a moment.';
     formSuccess.style.display = 'block';
-    
-    // Format mail body with cart items
-    let cartText = '';
-    if (items.length > 0) {
-      cartText = '\n\nRequested Items:\n' + items.map(i => `- ${i.name} (${i.category}): ${i.quantity} units`).join('\n');
-    }
-    const mailTo = `mailto:support.theskenterprises@gmail.com?subject=Enquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nProduct: ${items.length > 0 ? 'Multiple Products' : product}\n\nMessage:\n${message}${cartText}`)}`;
-    setTimeout(() => { window.location.href = mailTo; }, 400);
   } finally {
     submitEnquiry.textContent = 'Send Enquiry';
     submitEnquiry.disabled    = false;
@@ -426,12 +520,14 @@ function openQuoteModal(item) {
   modalNotes.value              = '';
   quoteModal.classList.add('open');
   quoteModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
   modalQuantity.focus();
 }
 
 function closeQuoteModal() {
   quoteModal.classList.remove('open');
   quoteModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
   pendingQuoteItem = null;
 }
 
@@ -517,6 +613,7 @@ whatsAppQuoteBtn.addEventListener('click', () => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
+  if (productModal?.classList.contains('open')) closeProductModal();
   if (quoteModal.classList.contains('open')) closeQuoteModal();
   if (cartDrawer.classList.contains('open')) closeCart();
   if (reviewModal?.classList.contains('open')) closeReviewModal();
