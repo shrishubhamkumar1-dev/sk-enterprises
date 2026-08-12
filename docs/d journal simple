@@ -14,9 +14,10 @@ Current state:
 - Reorganized: admin files moved to `admin/`
 - Reorganized: docs and journal files moved to `docs/`
 - Updated: `README.md` to describe the new directories
+- Created: `docs/credentials.txt` with backend env values reference
 - Git branch: `main`
 - Remote: `origin` pointing to GitHub repository
-- Upload: previous commit `b5bce6b` pushed; this change still needs commit and push.
+- Upload: previous commit `b5bce6b` pushed; additional reorganization commit pending.
 
 Next step:
 - Commit the new structure and push to GitHub.

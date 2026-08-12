@@ -21,12 +21,15 @@ const tabBtns           = document.querySelectorAll('.nav-item');
 const tabPanels         = document.querySelectorAll('.tab-content-panel');
 
 const quotesTableBody   = document.getElementById('quotesTableBody');
+const ordersTableBody   = document.getElementById('ordersTableBody');
 const reviewsTableBody  = document.getElementById('reviewsTableBody');
 const countQuotes       = document.getElementById('countQuotes');
+const countOrders       = document.getElementById('countOrders');
 const countFeedback     = document.getElementById('countFeedback');
 const avgRatingSpan     = document.getElementById('avgRating');
 
 const btnRefreshQuotes  = document.getElementById('btnRefreshQuotes');
+const btnRefreshOrders  = document.getElementById('btnRefreshOrders');
 const btnRefreshFeedback = document.getElementById('btnRefreshFeedback');
 
 // Auth State
@@ -97,10 +100,12 @@ tabBtns.forEach(btn => {
 // Data Loading
 async function loadDashboardData() {
   fetchQuotes();
+  fetchOrders();
   fetchFeedback();
 }
 
 btnRefreshQuotes.addEventListener('click', fetchQuotes);
+btnRefreshOrders.addEventListener('click', fetchOrders);
 btnRefreshFeedback.addEventListener('click', fetchFeedback);
 
 // Fetch Enquiries/Quotes
@@ -119,6 +124,25 @@ async function fetchQuotes() {
     }
   } catch (err) {
     quotesTableBody.innerHTML = `<tr><td colspan="5" class="table-empty" style="color:red">Error: ${err.message}</td></tr>`;
+  }
+}
+
+// Fetch Orders
+async function fetchOrders() {
+  ordersTableBody.innerHTML = '<tr><td colspan="5" class="table-empty">Loading orders...</td></tr>';
+  try {
+    const res = await fetch(`${API_BASE}/api/orders`, {
+      headers: { 'x-admin-token': adminToken }
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      renderOrders(data.data);
+      countOrders.textContent = data.count;
+    } else {
+      throw new Error(data.message || 'Could not fetch');
+    }
+  } catch (err) {
+    ordersTableBody.innerHTML = `<tr><td colspan="5" class="table-empty" style="color:red">Error: ${err.message}</td></tr>`;
   }
 }
 
@@ -218,6 +242,72 @@ function renderQuotes(quotes) {
   });
 }
 
+// Render Orders
+function renderOrders(orders) {
+  ordersTableBody.innerHTML = '';
+  if (orders.length === 0) {
+    ordersTableBody.innerHTML = '<tr><td colspan="5" class="table-empty">No orders yet.</td></tr>';
+    return;
+  }
+  
+  // Sort by date descending
+  orders.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  orders.forEach(o => {
+    const tr = document.createElement('tr');
+    
+    // Format timestamp
+    const date = new Date(o.timestamp).toLocaleString('en-IN');
+    
+    // Build status options
+    const statusOptions = ['NEW', 'CONFIRMED', 'PROCESSING', 'READY', 'COMPLETED', 'CANCELLED'];
+    const statusSelectHtml = `
+      <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+        ${statusOptions.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+    `;
+    
+    // Items summary
+    let itemsHtml = `<div style="font-size:12px;color:#c9a84c99;margin-top:4px;">${o.items.length} item(s)</div>`;
+    if (o.items.length > 0) {
+      itemsHtml += `<div style="font-size:11px;margin-top:4px;">`;
+      o.items.slice(0, 3).forEach(item => {
+        itemsHtml += `<div>${escapeHtml(item.name)} ×${item.quantity}</div>`;
+      });
+      if (o.items.length > 3) {
+        itemsHtml += `<div style="color:#c9a84c99;">+${o.items.length - 3} more...</div>`;
+      }
+      itemsHtml += `</div>`;
+    }
+
+    tr.innerHTML = `
+      <td>
+        <span class="quote-id">${escapeHtml(o.id)}</span>
+        <div class="quote-date">${date}</div>
+      </td>
+      <td>
+        <span class="cust-name">${escapeHtml(o.customer.name)}</span>
+      </td>
+      <td>
+        <div class="cust-contact" style="font-size:12px;">
+          📞 <a href="tel:${o.customer.phone}">${o.customer.phone || 'N/A'}</a><br/>
+          ✉ <a href="mailto:${o.customer.email}">${escapeHtml(o.customer.email)}</a>
+        </div>
+      </td>
+      <td>
+        ${itemsHtml}
+      </td>
+      <td>
+        <div class="order-status-control">
+          ${statusSelectHtml}
+          <button type="button" class="btn btn--outline btn--sm" onclick="viewOrderDetails('${o.id}')">View Details</button>
+        </div>
+      </td>
+    `;
+    ordersTableBody.appendChild(tr);
+  });
+}
+
 // Render Reviews
 function renderReviews(reviews) {
   reviewsTableBody.innerHTML = '';
@@ -290,5 +380,63 @@ window.approveReview = async (id, approve) => {
     }
   } catch (err) {
     alert(`Error updating review: ${err.message}`);
+  }
+};
+
+/* ═════════════════════════════════════════════════════
+   ORDER MANAGEMENT FUNCTIONS
+═════════════════════════════════════════════════════ */
+
+// Update order status via API
+window.updateOrderStatus = async (orderId, newStatus) => {
+  try {
+    const res = await fetch(`${API_BASE}/api/orders/${orderId}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-token': adminToken
+      },
+      body: JSON.stringify({ status: newStatus })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      console.log(`✅ Order ${orderId} updated to ${newStatus}`);
+      fetchOrders(); // Reload orders
+    } else {
+      alert(`Error: ${data.message}`);
+    }
+  } catch (err) {
+    alert(`Error updating order: ${err.message}`);
+  }
+};
+
+// View order details (simple alert for now, can be enhanced to modal)
+window.viewOrderDetails = async (orderId) => {
+  try {
+    const res = await fetch(`${API_BASE}/api/orders/${orderId}`, {
+      headers: { 'x-admin-token': adminToken }
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const order = data.data;
+      let detailsText = `
+Order ID: ${order.id}
+Date: ${new Date(order.timestamp).toLocaleString('en-IN')}
+Status: ${order.status}
+Customer: ${order.customer.name}
+Email: ${order.customer.email}
+Phone: ${order.customer.phone}
+
+ITEMS:
+${order.items.map(i => `- ${i.name} (${i.category}) × ${i.quantity}${i.customization?.fabric ? ` | Fabric: ${i.customization.fabric}` : ''}${i.customization?.size ? ` | Size: ${i.customization.size}` : ''}${i.customization?.notes ? ` | Notes: ${i.customization.notes}` : ''}`).join('\n')}
+
+${order.notes ? `\nCUSTOMER NOTES:\n${order.notes}` : ''}
+`;
+      alert(detailsText);
+    } else {
+      alert(`Error: ${data.message}`);
+    }
+  } catch (err) {
+    alert(`Error fetching order details: ${err.message}`);
   }
 };

@@ -47,6 +47,9 @@
         <button class="nav-item active" data-tab="quotes">
           <span class="icon">✉</span> Enquiries &amp; Quotes <span class="nav-count" id="countQuotes">0</span>
         </button>
+        <button class="nav-item" data-tab="orders">
+          <span class="icon">📦</span> Orders <span class="nav-count" id="countOrders">0</span>
+        </button>
         <button class="nav-item" data-tab="reviews">
           <span class="icon">⭐</span> Customer Feedback <span class="nav-count" id="countFeedback">0</span>
         </button>
@@ -80,6 +83,33 @@
               <tbody id="quotesTableBody">
                 <tr>
                   <td colspan="5" class="table-empty">Loading enquiries...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ORDERS TAB -->
+        <section class="tab-content-panel" id="tab-orders">
+          <div class="panel-header">
+            <h3>Customer Orders</h3>
+            <button type="button" class="btn btn--outline btn--sm" id="btnRefreshOrders">🔄 Refresh</button>
+          </div>
+          
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Order ID</th>
+                  <th>Customer</th>
+                  <th>Phone / Email</th>
+                  <th>Items</th>
+                  <th>Status &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr>
+                  <td colspan="5" class="table-empty">Loading orders...</td>
                 </tr>
               </tbody>
             </table>

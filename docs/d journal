@@ -66,6 +66,10 @@ Backend behavior and work model:
 - /api/testimonials returns approved feedback or feedback with rating >= 4.
 - Admin access is enforced via an x-admin-token header matching ADMIN_TOKEN.
 
+Credentials note:
+- A local `docs/credentials.txt` file was created with the backend env values for reference.
+- Admin portal key: `sk_admin_secret_token_2026`
+
 Warnings / errors discovered in code inspection:
 - If ADMIN_TOKEN is not set, admin routes are disabled and the server logs a warning.
 - If EMAIL_USER or EMAIL_PASS are not set, email delivery is skipped and a warning is logged.

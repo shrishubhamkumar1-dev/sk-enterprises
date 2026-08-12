@@ -440,6 +440,34 @@ body {
   gap: 8px;
 }
 
+/* ORDER MANAGEMENT STYLES */
+.order-status-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.status-select {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.status-select:focus {
+  outline: none;
+  background: rgba(201,168,76,0.1);
+}
+.status-select option {
+  background: var(--bg-card);
+  color: white;
+  padding: 4px;
+}
+
 /* RESPONSIVE */
 @media (max-width: 900px) {
   .dash-layout {

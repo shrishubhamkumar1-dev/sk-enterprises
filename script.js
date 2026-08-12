@@ -229,6 +229,8 @@ const productGallery = {
   'prod-hanger-h1': ['images/products/hangers/H1.avif'],
   'prod-foam-bracup': ['images/products/bracups/foam-bra-cups.jpg'],
   'prod-moulded-bracup': ['images/products/bracups/514VqJf05ZS._AC_UY1100_.jpg'],
+  'prod-chest-standard': ['images/products/chest piece/chest-piece.jpg'],
+  'prod-chest-premium': ['images/products/chest piece/images.jpeg'],
 };
 
 function setProductModalImage(images, imageIndex) {
@@ -324,15 +326,16 @@ contactForm.addEventListener('submit', async (e) => {
   const product = document.getElementById('fproduct').value;
   const message = document.getElementById('fmessage').value.trim();
   const items   = getCartItems();
+  const hasCartItems = items.length > 0;
 
   // Client-side validation
-  if (!name || !email || !message) {
+  if (!name || !email || (!message && !hasCartItems)) {
     [
-      { el: document.getElementById('fname'),     val: name },
-      { el: document.getElementById('femail'),    val: email },
-      { el: document.getElementById('fmessage'),  val: message },
+      { el: document.getElementById('fname'),    val: name },
+      { el: document.getElementById('femail'),   val: email },
+      { el: document.getElementById('fmessage'), val: message },
     ].forEach(({ el, val }) => {
-      if (!val) {
+      if (!val && (!hasCartItems || el.id !== 'fmessage')) {
         el.style.borderColor = '#f87171';
         el.addEventListener('input', () => el.style.borderColor = '', { once: true });
       }
@@ -340,20 +343,28 @@ contactForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  submitEnquiry.textContent = 'Sending…';
+  const isOrderSubmission = hasCartItems;
+  submitEnquiry.textContent = isOrderSubmission ? 'Placing order…' : 'Sending…';
   submitEnquiry.disabled    = true;
   formSuccess.style.display = 'none';
 
   try {
-    const res  = await fetch(`${API_BASE}/api/enquiry`, {
+    const endpoint = isOrderSubmission ? `${API_BASE}/api/orders` : `${API_BASE}/api/enquiry`;
+    const payload = isOrderSubmission
+      ? { name, email, phone, items, notes: message }
+      : { name, email, phone, product: product || 'General enquiry', message, items };
+
+    const res  = await fetch(endpoint, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ name, email, phone, product: items.length > 0 ? 'Multiple (B2B Cart)' : product, message, items }),
+      body:    JSON.stringify(payload),
     });
     const data = await res.json();
 
     if (res.ok && data.success) {
-      formSuccess.textContent   = `✔ Thank you ${name}! We'll contact you within 24 hours. (Ref: ${data.id})`;
+      formSuccess.textContent = isOrderSubmission
+        ? `✔ Order submitted successfully! Your reference is ${data.id}. We'll confirm by email shortly.`
+        : `✔ Thank you ${name}! We'll contact you within 24 hours. (Ref: ${data.id})`;
       formSuccess.style.display = 'block';
       contactForm.reset();
       clearCart();
@@ -361,11 +372,13 @@ contactForm.addEventListener('submit', async (e) => {
       throw new Error(data.message || 'Something went wrong.');
     }
   } catch (err) {
-    console.error('Enquiry submission failed:', err.message);
-    formSuccess.textContent   = 'We could not send your request right now. Please try again in a moment.';
+    console.error('Submission failed:', err.message);
+    formSuccess.textContent   = isOrderSubmission
+      ? 'We could not place your order right now. Please try again in a moment.'
+      : 'We could not send your request right now. Please try again in a moment.';
     formSuccess.style.display = 'block';
   } finally {
-    submitEnquiry.textContent = 'Send Enquiry';
+    submitEnquiry.textContent = isOrderSubmission ? 'Place Order' : 'Send Enquiry';
     submitEnquiry.disabled    = false;
   }
 });
@@ -493,10 +506,17 @@ window.removeFromCart = (index) => {
   saveCart();
 };
 
+/* ─── LOOKUP PRODUCT BY NAME + CATEGORY ─────── */
+function findProductByNameCategory(name, category) {
+  return Object.values(PRODUCTS).find(p => p.name === name && p.category === category) || null;
+}
+
 // Add to Cart handler
 document.querySelectorAll('.btn--add-quote').forEach(btn => {
   btn.addEventListener('click', () => {
+    const product = findProductByNameCategory(btn.dataset.name, btn.dataset.category);
     const item = {
+      productId: product ? product.productId : null,
       name: btn.dataset.name,
       category: btn.dataset.category,
       quantity: 100,
@@ -550,6 +570,7 @@ modalAddQuote.addEventListener('click', () => {
   };
 
   cart.push({
+    productId: pendingQuoteItem.productId,
     name: pendingQuoteItem.name,
     category: pendingQuoteItem.category,
     quantity,

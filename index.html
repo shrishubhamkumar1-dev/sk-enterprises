@@ -25,6 +25,7 @@
         <a href="#products" class="nav__link">Products</a>
         <a href="#why-us"   class="nav__link">Why Us</a>
         <a href="#contact"  class="nav__link">Contact</a>
+        <a href="#contact"  class="nav__link">Order</a>
       </nav>
       <a href="#contact" class="btn btn--outline nav__cta" id="nav-cta">Get a Quote</a>
       <button class="nav__hamburger" id="hamburger" aria-label="Toggle Menu" aria-expanded="false">
@@ -36,6 +37,7 @@
       <a href="#products" class="nav__mobile-link">Products</a>
       <a href="#why-us"   class="nav__mobile-link">Why Us</a>
       <a href="#contact"  class="nav__mobile-link">Contact</a>
+      <a href="#contact"  class="nav__mobile-link">Order</a>
       <a href="#contact"  class="btn btn--gold mt-1">Get a Quote</a>
     </div>
   </header>
@@ -47,8 +49,8 @@
 
     <!-- sticky canvas viewport -->
     <div class="hero__sticky">
-      <video class="hero__video" autoplay muted loop playsinline poster="animation/main hero/hero.jpeg" aria-hidden="true">
-        <source src="animation/main hero/Tailored_suit_in_studio_display_202608112344.mp4" type="video/mp4" />
+      <video class="hero__video" autoplay muted loop playsinline poster="animation/main hero/anatomy.png" aria-hidden="true">
+        <source src="animation/main hero/a1.mp4" type="video/mp4" />
       </video>
 
       <!-- SVG Suit assembled (layers stacked) -->
@@ -174,7 +176,7 @@
           <a href="#contact" class="btn btn--gold mt-2">Enquire Now</a>
         </div>
         <div class="about__card reveal-child">
-          <img src="images/LOGO/SK_VISITING CARD.png" alt="SK Enterprises Visiting Card" class="about__card-img" />
+          <img src="images/LOGO/sk card.png" alt="SK Enterprises Business Card" class="about__card-img" />
           <div class="about__stats">
             <div class="stat">
               <span class="stat__num">3</span>
@@ -372,6 +374,37 @@
               <h3 class="prod-card__name">Moulded Bra Cups</h3>
               <p class="prod-card__desc">Pre-shaped moulded cups for structured innerwear and swimwear applications.</p>
               <button type="button" class="btn btn--sm btn--add-quote" data-name="Moulded Bra Cups" data-category="Bra Cups">Add to Quote</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- CHEST PIECES -->
+      <div class="tab-panel" id="panel-chest" role="tabpanel" aria-labelledby="tab-chest">
+        <div class="products-grid">
+
+          <article class="prod-card reveal-child" id="prod-chest-standard">
+            <div class="prod-card__img-wrap">
+              <img src="images/products/chest piece/chest-piece.jpg" alt="Standard Chest Piece" loading="lazy" />
+              <span class="prod-badge prod-badge--gold">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">Standard Chest Piece</h3>
+              <p class="prod-card__desc">Premium chest piece for structured bodice support. Used in formal wear and professional attire.</p>
+              <button type="button" class="btn btn--sm btn--add-quote" data-name="Standard Chest Piece" data-category="Chest Pieces">Add to Quote</button>
+            </div>
+          </article>
+
+          <article class="prod-card reveal-child" id="prod-chest-premium">
+            <div class="prod-card__img-wrap">
+              <img src="images/products/chest piece/images.jpeg" alt="Premium Chest Piece" loading="lazy" />
+              <span class="prod-badge prod-badge--gold">Trading</span>
+            </div>
+            <div class="prod-card__body">
+              <h3 class="prod-card__name">Premium Chest Piece</h3>
+              <p class="prod-card__desc">Enhanced chest piece with reinforced construction. Ideal for high-performance garments and business wear.</p>
+              <button type="button" class="btn btn--sm btn--add-quote" data-name="Premium Chest Piece" data-category="Chest Pieces">Add to Quote</button>
             </div>
           </article>
 
@@ -736,6 +769,7 @@
     </svg>
   </a>
 
+  <script src="products-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

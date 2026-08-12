@@ -5,6 +5,8 @@
 ===================================================== */
 
 /* ──── RESET & BASE ──── */
+html { scroll-behavior: smooth; }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -100,6 +102,7 @@ a   { color: inherit; text-decoration: none; }
 .section {
   padding: 110px 0;
   position: relative;
+  scroll-margin-top: 100px;
 }
 .section-badge {
   display: inline-block;
@@ -273,16 +276,26 @@ a   { color: inherit; text-decoration: none; }
   background: radial-gradient(ellipse at 50% 40%, #15121e 0%, var(--bg) 70%);
 }
 
-/* Supplied studio image gives the illustration a subtle, cinematic backdrop. */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.52;
+  filter: saturate(0.75) contrast(1.08) brightness(0.55);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
 .hero__sticky::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23ffffff' opacity='0.025'/%3E%3C/svg%3E") repeat,
-    linear-gradient(90deg, rgba(7,7,10,.94), rgba(7,7,10,.72), rgba(7,7,10,.94)),
-    url('animation/main hero/hero.jpeg') center / cover;
-  opacity: .42;
+    linear-gradient(90deg, rgba(7,7,10,.9), rgba(7,7,10,.72), rgba(7,7,10,.9));
+  opacity: .8;
   pointer-events: none;
 }
 .hero__sticky > * { position: relative; }
@@ -651,6 +664,7 @@ a   { color: inherit; text-decoration: none; }
 }
 .prod-badge--blue  { background: linear-gradient(135deg,#3b82f6,#6366f1); color: #fff; }
 .prod-badge--rose  { background: linear-gradient(135deg,#f472b6,#ec4899); color: #fff; }
+.prod-badge--gold  { background: linear-gradient(135deg,#c9a84c,#e2c677); color: #07070a; }
 
 .prod-card__body {
   padding: 20px 20px 22px;

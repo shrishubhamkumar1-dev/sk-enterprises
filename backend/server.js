@@ -21,7 +21,7 @@ const nodemailer = require('nodemailer');
 const rateLimit  = require('express-rate-limit');
 const fs         = require('fs');
 const path       = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
@@ -37,9 +37,10 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
 const FEEDBACK_FILE  = path.join(DATA_DIR, 'feedback.json');
+const ORDERS_FILE    = path.join(DATA_DIR, 'orders.json');
 
 // Initialise files if they don't exist
-[ENQUIRIES_FILE, FEEDBACK_FILE].forEach(f => {
+[ENQUIRIES_FILE, FEEDBACK_FILE, ORDERS_FILE].forEach(f => {
   if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify([], null, 2));
 });
 
@@ -142,11 +143,12 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, cb) => {
-    // allow requests with no origin (curl, Postman, mobile apps)
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    // Allow direct file:// page loads, curl, Postman, and localhost origins.
+    if (!origin || origin === 'null' || allowedOrigins.includes(origin)) return cb(null, true);
     cb(new Error(`CORS: origin ${origin} not allowed`));
   },
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+  credentials: true,
 }));
 
 app.use(express.json({ limit: '10kb' }));
@@ -424,6 +426,233 @@ app.get('/api/feedback', requireAdmin, (_req, res) => {
   res.json({ success: true, count: data.length, averageRating: avg, data });
 });
 
+/* ══════════════════════════════════════════════════
+   ORDER MANAGEMENT API
+══════════════════════════════════════════════════ */
+
+/**
+ * Generate a unique order ID in format: ORD-YYYYMMDD-XXXX
+ */
+function generateOrderId() {
+  const date = new Date();
+  const dateStr = date.getFullYear() + String(date.getMonth() + 1).padStart(2, '0') + String(date.getDate()).padStart(2, '0');
+  const orders = readJSON(ORDERS_FILE);
+  const todayOrders = orders.filter(o => o.id.startsWith(`ORD-${dateStr}`));
+  const nextNum = String(todayOrders.length + 1).padStart(4, '0');
+  return `ORD-${dateStr}-${nextNum}`;
+}
+
+/* ── POST /api/orders — Create a new order ── */
+app.post('/api/orders', limiter, async (req, res) => {
+  const { name, email, phone, items, notes } = req.body;
+
+  // Validation
+  if (!name || !email) {
+    return res.status(400).json({ success: false, message: 'Name and email are required.' });
+  }
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ success: false, message: 'Order must contain at least one item.' });
+  }
+  if (!isValidPhone(phone)) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid phone number.' });
+  }
+
+  // Validate items
+  const validItems = items.slice(0, 100).map(i => ({
+    productId: sanitise(i.productId),
+    name: sanitise(i.name),
+    category: sanitise(i.category),
+    quantity: Math.min(1000000, Math.max(1, parseInt(i.quantity, 10) || 1)),
+    customization: {
+      fabric: sanitise(i.customization?.fabric),
+      size: sanitise(i.customization?.size),
+      notes: sanitise(i.customization?.notes),
+    },
+  })).filter(i => i.name);
+
+  if (validItems.length === 0) {
+    return res.status(400).json({ success: false, message: 'Order contains no valid items.' });
+  }
+
+  // Create order
+  const orderId = generateOrderId();
+  const order = {
+    id:        orderId,
+    timestamp: new Date().toISOString(),
+    source:    'WEBSITE',
+    status:    'NEW',
+    customer: {
+      name:  sanitise(name),
+      email: sanitise(email),
+      phone: sanitise(phone),
+    },
+    items: validItems,
+    notes: sanitise(notes),
+    notifications: {
+      email_customer: 'pending',
+      email_support: 'pending',
+      whatsapp: 'not_sent',
+    },
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Save order
+  saveRecord(ORDERS_FILE, order);
+  console.log(`📦 New order: ${orderId} from ${order.customer.name} (${validItems.length} items)`);
+
+  // Build items HTML for email
+  let itemsHtml = '';
+  if (validItems.length > 0) {
+    itemsHtml = `
+      <div style="margin: 24px 0; background: #161622; padding: 20px; border-radius: 8px; border: 1px solid #c9a84c30;">
+        <h3 style="color: #c9a84c; font-size: 16px; border-bottom: 1px solid #c9a84c40; padding-bottom: 8px; margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 1px;">Order Items</h3>
+        <table style="width:100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 1px solid #c9a84c30;">
+              <th style="padding: 8px 0; color: #c9a84c; width: 50%;">Item</th>
+              <th style="padding: 8px 0; color: #c9a84c; width: 30%;">Category</th>
+              <th style="padding: 8px 0; color: #c9a84c; text-align: right; width: 20%;">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    validItems.forEach(item => {
+      itemsHtml += `
+        <tr style="border-bottom: 1px solid #c9a84c10;">
+          <td style="padding: 8px 0; color: #f4f0e8;">${escapeHtml(item.name)}${item.customization.fabric ? `<br><small>Fabric: ${escapeHtml(item.customization.fabric)}</small>` : ''}${item.customization.size ? `<br><small>Size: ${escapeHtml(item.customization.size)}</small>` : ''}${item.customization.notes ? `<br><small>Notes: ${escapeHtml(item.customization.notes)}</small>` : ''}</td>
+          <td style="padding: 8px 0; color: #c9a84c99; text-transform: capitalize;">${escapeHtml(item.category)}</td>
+          <td style="padding: 8px 0; text-align: right; font-weight: bold; color: #c9a84c;">${item.quantity}</td>
+        </tr>
+      `;
+    });
+    itemsHtml += `
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // Send customer confirmation email
+  const customerEmailSent = await sendEmail(
+    order.customer.email,
+    `Order Received — ${orderId} | SK Enterprises`,
+    `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;background:#0e0e14;color:#f4f0e8;padding:32px;border-radius:12px;border:1px solid #c9a84c40;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <h1 style="color:#c9a84c;font-size:24px;margin:0;">SK Enterprises</h1>
+        <p style="color:#c9a84c99;font-size:12px;letter-spacing:2px;text-transform:uppercase;">Order Confirmation</p>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:10px 0;border-bottom:1px solid #c9a84c20;color:#c9a84c;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">Order ID</td>
+            <td style="padding:10px 0;border-bottom:1px solid #c9a84c20;font-size:14px;"><strong>${orderId}</strong></td></tr>
+        <tr><td style="padding:10px 0;border-bottom:1px solid #c9a84c20;color:#c9a84c;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">Date</td>
+            <td style="padding:10px 0;border-bottom:1px solid #c9a84c20;font-size:14px;">${new Date(order.timestamp).toLocaleString()}</td></tr>
+        <tr><td style="padding:10px 0;border-bottom:1px solid #c9a84c20;color:#c9a84c;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">Status</td>
+            <td style="padding:10px 0;border-bottom:1px solid #c9a84c20;font-size:14px;color:#10b981;">NEW</td></tr>
+      </table>
+      ${itemsHtml}
+      ${order.notes ? `<div style="margin:20px 0;padding:15px;background:#161622;border-left:3px solid #c9a84c;"><p style="margin:0;color:#c9a84c99;font-size:12px;">SPECIAL REQUIREMENTS</p><p style="margin:8px 0 0 0;color:#f4f0e8;">${escapeHtml(order.notes)}</p></div>` : ''}
+      <div style="margin-top:28px;text-align:center;">
+        <p style="color:#c9a84c99;font-size:13px;">Our team will review your order and contact you within 24 hours.</p>
+      </div>
+      <p style="text-align:center;font-size:11px;color:#ffffff40;margin-top:28px;">SK Enterprises · B-106, DSIDC Bawana, New Delhi</p>
+    </div>`
+  );
+  if (customerEmailSent) order.notifications.email_customer = 'sent';
+
+  // Send support notification email
+  const supportEmailSent = await sendEmail(
+    getSupportEmail(),
+    `📦 New Order — ${orderId} | ${order.customer.name}`,
+    `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0e0e14; color: #f4f0e8; padding: 32px; border-radius: 12px; border: 1px solid #c9a84c40;">
+      <div style="text-align:center; margin-bottom: 24px;">
+        <h1 style="color: #c9a84c; font-size: 24px; margin: 0;">SK Enterprises</h1>
+        <p style="color: #c9a84c99; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">New Website Order</p>
+      </div>
+      <table style="width:100%; border-collapse: collapse;">
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; color: #c9a84c; width: 30%; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Order ID</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; font-size: 14px;"><strong>${orderId}</strong></td></tr>
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; color: #c9a84c; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Customer</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; font-size: 14px;">${escapeHtml(order.customer.name)}</td></tr>
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; color: #c9a84c; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Email</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; font-size: 14px;"><a href="mailto:${order.customer.email}" style="color:#c9a84c;">${order.customer.email}</a></td></tr>
+        <tr><td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; color: #c9a84c; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Phone</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #c9a84c20; font-size: 14px;">${order.customer.phone}</td></tr>
+        <tr><td style="padding: 10px 0; color: #c9a84c; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Items</td>
+            <td style="padding: 10px 0; font-size: 14px;"><strong>${validItems.length}</strong> product(s)</td></tr>
+      </table>
+      ${itemsHtml}
+      ${order.notes ? `<div style="margin:20px 0;padding:15px;background:#161622;border-left:3px solid #c9a84c;"><p style="margin:0;color:#c9a84c99;font-size:12px;">SPECIAL REQUIREMENTS</p><p style="margin:8px 0 0 0;color:#f4f0e8;">${escapeHtml(order.notes)}</p></div>` : ''}
+      <p style="text-align:center; font-size: 11px; color: #ffffff40; margin-top: 28px;">SK Enterprises Admin Dashboard</p>
+    </div>`
+  );
+  if (supportEmailSent) order.notifications.email_support = 'sent';
+
+  // Save updated notifications
+  const orders = readJSON(ORDERS_FILE);
+  const savedOrder = orders.find(o => o.id === orderId);
+  if (savedOrder) {
+    savedOrder.notifications = order.notifications;
+    writeJSON(ORDERS_FILE, orders);
+  }
+
+  res.status(201).json({
+    success: true,
+    message: 'Order created successfully. Check your email for confirmation.',
+    id: orderId,
+    order,
+  });
+});
+
+/* ── GET /api/orders — Get all orders (Admin only) ── */
+app.get('/api/orders', requireAdmin, (_req, res) => {
+  const orders = readJSON(ORDERS_FILE).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  res.json({ success: true, count: orders.length, data: orders });
+});
+
+/* ── GET /api/orders/:id — Get order details (Admin only) ── */
+app.get('/api/orders/:id', requireAdmin, (req, res) => {
+  const order = readJSON(ORDERS_FILE).find(o => o.id === req.params.id);
+  if (!order) {
+    return res.status(404).json({ success: false, message: 'Order not found.' });
+  }
+  res.json({ success: true, data: order });
+});
+
+/* ── PATCH /api/orders/:id/status — Update order status (Admin only) ── */
+app.patch('/api/orders/:id/status', requireAdmin, (req, res) => {
+  const { status } = req.body;
+  const validStatuses = ['NEW', 'CONFIRMED', 'PROCESSING', 'READY', 'COMPLETED', 'CANCELLED'];
+
+  if (!status) {
+    return res.status(400).json({ success: false, message: 'Status is required.' });
+  }
+  if (!validStatuses.includes(status)) {
+    return res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
+  }
+
+  const orders = readJSON(ORDERS_FILE);
+  const order = orders.find(o => o.id === req.params.id);
+  if (!order) {
+    return res.status(404).json({ success: false, message: 'Order not found.' });
+  }
+
+  const oldStatus = order.status;
+  order.status = status;
+  order.updatedAt = new Date().toISOString();
+  writeJSON(ORDERS_FILE, orders);
+
+  console.log(`📦 Order ${order.id}: ${oldStatus} → ${status}`);
+
+  res.json({
+    success: true,
+    message: `Order status updated to ${status}.`,
+    data: order,
+  });
+});
+
 /* ── 404 handler ── */
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: 'Route not found.' });
@@ -441,11 +670,15 @@ app.listen(PORT, () => {
   console.log('  🎩 SK Enterprises API Server');
   console.log('  ─────────────────────────────');
   console.log(`  ✅ Running on http://localhost:${PORT}`);
-  console.log(`  📬 POST /api/enquiry   — Contact form`);
-  console.log(`  💬 POST /api/feedback  — Customer feedback`);
-  console.log(`  📋 GET  /api/enquiries — View enquiries (admin)`);
-  console.log(`  ⭐ GET  /api/feedback  — View feedback (admin)`);
-  console.log(`  💚 GET  /api/health    — Health check`);
+  console.log(`  � POST /api/enquiry       — Contact form (B2B quotes)`);
+  console.log(`  💬 POST /api/feedback      — Customer feedback`);
+  console.log(`  📦 POST /api/orders        — Create order`);
+  console.log(`  📋 GET  /api/enquiries     — View enquiries (admin)`);
+  console.log(`  📦 GET  /api/orders        — View all orders (admin)`);
+  console.log(`  📄 GET  /api/orders/:id    — View order details (admin)`);
+  console.log(`  ✏️  PATCH /api/orders/:id/status — Update order status (admin)`);
+  console.log(`  ⭐ GET  /api/feedback      — View feedback (admin)`);
+  console.log(`  💚 GET  /api/health       — Health check`);
   console.log('');
 });
 

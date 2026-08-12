@@ -7,10 +7,9 @@ desktop.ini
 # ─── NODE / BACKEND ─────────────────────────
 backend/node_modules/
 backend/.env
-backend/data/enquiries.json
-backend/data/feedback.json
+backend/data/
 
-# ─── ENVIRONMENT / SECRETS ──────────────────
+# ─── GENERATED FILES ────────────────────────
 .env
 *.env
 *.env.local
@@ -30,3 +29,7 @@ npm-debug.log*
 *.tmp
 *.bak
 *.swp
+# ─── BUILD / ASSETS / TEMP FOLDERS ──────
+animation/IDEAL/
+animation/New\ folder/
+animation/details/
