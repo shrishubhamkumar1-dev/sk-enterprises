@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SK Enterprises — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- LOGIN SECTION -->
+  <div class="login-container" id="loginSec">
+    <div class="login-card">
+      <h1 class="admin-title">SK Enterprises</h1>
+      <p class="admin-subtitle">Secure Admin Access</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminToken">Admin Authentication Token</label>
+          <input type="password" id="adminToken" placeholder="Enter security token..." required />
+        </div>
+        <button type="submit" class="btn btn--gold">Access Dashboard</button>
+        <p class="error-msg" id="loginError"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div class="dashboard-container hidden" id="dashSec">
+    <header class="dash-header">
+      <div class="dash-brand">
+        <h2>SK Enterprises</h2>
+        <span class="badge">B2B Admin Console</span>
+      </div>
+      <div class="dash-user">
+        <span id="adminName">Authorized Admin</span>
+        <button type="button" class="btn btn--logout" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="dash-layout">
+      <!-- SIDEBAR NAV -->
+      <aside class="dash-sidebar">
+        <button class="nav-item active" data-tab="quotes">
+          <span class="icon">✉</span> Enquiries &amp; Quotes <span class="nav-count" id="countQuotes">0</span>
+        </button>
+        <button class="nav-item" data-tab="reviews">
+          <span class="icon">⭐</span> Customer Feedback <span class="nav-count" id="countFeedback">0</span>
+        </button>
+        <div class="sidebar-footer">
+          <p>© 2026 SK Enterprises</p>
+          <a href="index.html" class="back-link">← Go to Public Site</a>
+        </div>
+      </aside>
+
+      <!-- MAIN PANELS -->
+      <main class="dash-content">
+        
+        <!-- QUOTES TAB -->
+        <section class="tab-content-panel active" id="tab-quotes">
+          <div class="panel-header">
+            <h3>Incoming Enquiries &amp; Quotes</h3>
+            <button type="button" class="btn btn--outline btn--sm" id="btnRefreshQuotes">🔄 Refresh</button>
+          </div>
+          
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; ID</th>
+                  <th>Customer</th>
+                  <th>Product Interest</th>
+                  <th>Items / Message</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="quotesTableBody">
+                <tr>
+                  <td colspan="5" class="table-empty">Loading enquiries...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- REVIEWS TAB -->
+        <section class="tab-content-panel" id="tab-reviews">
+          <div class="panel-header">
+            <h3>Customer Reviews &amp; Testimonials</h3>
+            <div class="header-actions">
+              <span class="avg-rating">Average Star Rating: <strong id="avgRating">N/A</strong></span>
+              <button type="button" class="btn btn--outline btn--sm" id="btnRefreshFeedback">🔄 Refresh</button>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Rating</th>
+                  <th>Reviewer</th>
+                  <th>Category</th>
+                  <th>Review Text</th>
+                  <th>Status &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviewsTableBody">
+                <tr>
+                  <td colspan="5" class="table-empty">Loading reviews...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

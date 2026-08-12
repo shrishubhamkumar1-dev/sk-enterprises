@@ -73,16 +73,16 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
   console.warn('⚠️  EMAIL_USER / EMAIL_PASS not set — emails will be skipped (data still saved)');
 }
 
-async function sendEmail(subject, htmlBody) {
+async function sendEmail(toEmail, subject, htmlBody) {
   if (!transporter) return;
   try {
     await transporter.sendMail({
       from:    `"SK Enterprises Website" <${process.env.EMAIL_USER}>`,
-      to:      process.env.NOTIFY_EMAIL || process.env.EMAIL_USER,
+      to:      toEmail,
       subject,
       html:    htmlBody,
     });
-    console.log(`📧 Email sent: ${subject}`);
+    console.log(`📧 Email sent to ${toEmail}: ${subject}`);
   } catch (err) {
     console.error('Email error:', err.message);
   }
@@ -134,9 +134,9 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-/* ── POST /api/enquiry — Contact / Enquiry Form ── */
+/* ── POST /api/enquiry — Contact / Enquiry Form / B2B Quote Cart ── */
 app.post('/api/enquiry', limiter, async (req, res) => {
-  const { name, email, phone, product, message } = req.body;
+  const { name, email, phone, product, message, items } = req.body;
 
   // Validation
   if (!name || !email || !message) {
@@ -158,15 +158,50 @@ app.post('/api/enquiry', limiter, async (req, res) => {
     phone:     sanitise(phone),
     product:   sanitise(product),
     message:   sanitise(message),
+    items:     items && Array.isArray(items) ? items.map(i => ({ name: sanitise(i.name), category: sanitise(i.category), quantity: parseInt(i.quantity) || 1 })) : [],
     status:    'new',
   };
 
   // Save locally
   saveRecord(ENQUIRIES_FILE, record);
-  console.log(`📥 New enquiry from: ${record.name} <${record.email}>`);
+  console.log(`📥 New enquiry from: ${record.name} <${record.email}> (${record.items.length} items in cart)`);
+
+  // Build cart items HTML for the email
+  let itemsHtml = '';
+  if (record.items.length > 0) {
+    itemsHtml = `
+      <div style="margin: 24px 0; background: #161622; padding: 20px; border-radius: 8px; border: 1px solid #c9a84c30;">
+        <h3 style="color: #c9a84c; font-size: 16px; border-bottom: 1px solid #c9a84c40; padding-bottom: 8px; margin: 0 0 16px 0; text-transform: uppercase; letter-spacing: 1px;">Requested Items</h3>
+        <table style="width:100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+          <thead>
+            <tr style="border-bottom: 1px solid #c9a84c30;">
+              <th style="padding: 8px 0; color: #c9a84c; width: 50%;">Item Name</th>
+              <th style="padding: 8px 0; color: #c9a84c; width: 30%;">Category</th>
+              <th style="padding: 8px 0; color: #c9a84c; text-align: right; width: 20%;">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    record.items.forEach(item => {
+      itemsHtml += `
+        <tr style="border-bottom: 1px solid #c9a84c10;">
+          <td style="padding: 8px 0; color: #f4f0e8;">${item.name}</td>
+          <td style="padding: 8px 0; color: #c9a84c99; text-transform: capitalize;">${item.category}</td>
+          <td style="padding: 8px 0; text-align: right; font-weight: bold; color: #c9a84c;">${item.quantity}</td>
+        </tr>
+      `;
+    });
+    itemsHtml += `
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
 
   // Send email notification
+  const recipient = process.env.QUOTES_EMAIL || process.env.NOTIFY_EMAIL || process.env.EMAIL_USER;
   await sendEmail(
+    recipient,
     `🎩 New Enquiry — ${record.name} | SK Enterprises Website`,
     `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0e0e14; color: #f4f0e8; padding: 32px; border-radius: 12px; border: 1px solid #c9a84c40;">
@@ -188,6 +223,9 @@ app.post('/api/enquiry', limiter, async (req, res) => {
         <tr><td style="padding: 10px 0; color: #c9a84c; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; vertical-align: top;">Message</td>
             <td style="padding: 10px 0; font-size: 14px; line-height: 1.7;">${record.message}</td></tr>
       </table>
+      
+      ${itemsHtml}
+
       <div style="margin-top: 28px; text-align: center;">
         <a href="mailto:${record.email}" style="background: linear-gradient(135deg,#c9a84c,#e2c677); color: #07070a; padding: 12px 28px; border-radius: 100px; font-size: 13px; font-weight: bold; text-decoration: none; letter-spacing: 1px;">Reply to ${record.name}</a>
       </div>
@@ -227,6 +265,7 @@ app.post('/api/feedback', limiter, async (req, res) => {
     rating:    ratingNum,
     category:  sanitise(category) || 'General',
     feedback:  sanitise(feedback),
+    status:    'pending', // pending approval for display on homepage
   };
 
   saveRecord(FEEDBACK_FILE, record);
@@ -235,7 +274,9 @@ app.post('/api/feedback', limiter, async (req, res) => {
   // Stars string
   const stars = '⭐'.repeat(record.rating) + '☆'.repeat(5 - record.rating);
 
+  const recipient = process.env.FEEDBACK_EMAIL || process.env.NOTIFY_EMAIL || process.env.EMAIL_USER;
   await sendEmail(
+    recipient,
     `💬 New Feedback ${stars} — ${record.name} | SK Enterprises`,
     `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0e0e14; color: #f4f0e8; padding: 32px; border-radius: 12px; border: 1px solid #c9a84c40;">
@@ -268,15 +309,40 @@ app.post('/api/feedback', limiter, async (req, res) => {
   });
 });
 
+/* ── GET /api/testimonials — Public approved testimonials ── */
+app.get('/api/testimonials', (_req, res) => {
+  const data = readJSON(FEEDBACK_FILE);
+  // Return either approved or rating >= 4 reviews for display
+  const approved = data.filter(f => f.status === 'approved' || (!f.status && f.rating >= 4));
+  res.json({ success: true, count: approved.length, data: approved });
+});
+
 /* ── GET /api/enquiries — View all enquiries (Admin) ── */
 app.get('/api/enquiries', (req, res) => {
-  // Basic token check — set ADMIN_TOKEN in .env
   const token = req.headers['x-admin-token'];
   if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
     return res.status(401).json({ success: false, message: 'Unauthorised.' });
   }
   const data = readJSON(ENQUIRIES_FILE);
   res.json({ success: true, count: data.length, data });
+});
+
+/* ── POST /api/feedback/approve — Approve review (Admin) ── */
+app.post('/api/feedback/approve', (req, res) => {
+  const token = req.headers['x-admin-token'];
+  if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
+    return res.status(401).json({ success: false, message: 'Unauthorised.' });
+  }
+  const { id, approve } = req.body;
+  if (!id) return res.status(400).json({ success: false, message: 'Review ID is required.' });
+
+  const data = readJSON(FEEDBACK_FILE);
+  const review = data.find(r => r.id === id);
+  if (!review) return res.status(404).json({ success: false, message: 'Review not found.' });
+
+  review.status = approve ? 'approved' : 'rejected';
+  writeJSON(FEEDBACK_FILE, data);
+  res.json({ success: true, message: `Review is now ${review.status}.`, data: review });
 });
 
 /* ── GET /api/feedback — View all feedback (Admin) ── */

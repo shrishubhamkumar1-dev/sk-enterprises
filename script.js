@@ -232,6 +232,7 @@ contactForm.addEventListener('submit', async (e) => {
   const phone   = document.getElementById('fphone').value.trim();
   const product = document.getElementById('fproduct').value;
   const message = document.getElementById('fmessage').value.trim();
+  const items   = getCartItems();
 
   // Client-side validation
   if (!name || !email || !message) {
@@ -256,7 +257,7 @@ contactForm.addEventListener('submit', async (e) => {
     const res  = await fetch(`${API_BASE}/api/enquiry`, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ name, email, phone, product, message }),
+      body:    JSON.stringify({ name, email, phone, product: items.length > 0 ? 'Multiple (B2B Cart)' : product, message, items }),
     });
     const data = await res.json();
 
@@ -264,6 +265,7 @@ contactForm.addEventListener('submit', async (e) => {
       formSuccess.textContent   = `✔ Thank you ${name}! We'll contact you within 24 hours. (Ref: ${data.id})`;
       formSuccess.style.display = 'block';
       contactForm.reset();
+      clearCart();
     } else {
       throw new Error(data.message || 'Something went wrong.');
     }
@@ -272,12 +274,297 @@ contactForm.addEventListener('submit', async (e) => {
     console.warn('Backend not available, using mailto fallback:', err.message);
     formSuccess.textContent   = '✔ Opening your email client…';
     formSuccess.style.display = 'block';
-    const mailTo = `mailto:theskenterprises9@gmail.com?subject=Enquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nProduct: ${product}\n\nMessage:\n${message}`)}`;
+    
+    // Format mail body with cart items
+    let cartText = '';
+    if (items.length > 0) {
+      cartText = '\n\nRequested Items:\n' + items.map(i => `- ${i.name} (${i.category}): ${i.quantity} units`).join('\n');
+    }
+    const mailTo = `mailto:support.theskenterprises@gmail.com?subject=Enquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nProduct: ${items.length > 0 ? 'Multiple Products' : product}\n\nMessage:\n${message}${cartText}`)}`;
     setTimeout(() => { window.location.href = mailTo; }, 400);
   } finally {
     submitEnquiry.textContent = 'Send Enquiry';
     submitEnquiry.disabled    = false;
   }
+});
+
+/* ─── B2B QUOTE CART SYSTEM ─────────────────────── */
+let cart = JSON.parse(localStorage.getItem('sk_cart')) || [];
+
+const cartDrawer       = document.getElementById('cartDrawer');
+const cartOverlay      = document.getElementById('cartOverlay');
+const cartClose        = document.getElementById('cartClose');
+const floatingCartBtn  = document.getElementById('floatingCartBtn');
+const cartCount        = document.getElementById('cartCount');
+const cartItemsList    = document.getElementById('cartItemsList');
+const cartEmptyMsg     = document.getElementById('cartEmptyMsg');
+const checkoutBtn      = document.getElementById('checkoutBtn');
+
+const cartSummaryBox   = document.getElementById('cartSummaryBox');
+const cartSummaryList  = document.getElementById('cartSummaryList');
+const fproductGroup    = document.getElementById('fproductGroup');
+
+function saveCart() {
+  localStorage.setItem('sk_cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function getCartItems() {
+  return cart;
+}
+
+function clearCart() {
+  cart = [];
+  saveCart();
+}
+
+function updateCartUI() {
+  // Update badge count
+  const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  cartCount.textContent = totalCount > 1000 ? (totalCount / 1000).toFixed(1) + 'k' : totalCount;
+  floatingCartBtn.classList.toggle('has-items', cart.length > 0);
+
+  // Render list items
+  cartItemsList.innerHTML = '';
+  if (cart.length === 0) {
+    cartEmptyMsg.style.display = 'block';
+    checkoutBtn.style.display = 'none';
+    cartSummaryBox.style.display = 'none';
+    if (fproductGroup) fproductGroup.style.display = 'block';
+  } else {
+    cartEmptyMsg.style.display = 'none';
+    checkoutBtn.style.display = 'block';
+    if (fproductGroup) fproductGroup.style.display = 'none';
+    cartSummaryBox.style.display = 'block';
+    
+    cartSummaryList.innerHTML = '';
+
+    cart.forEach((item, index) => {
+      // For cart drawer
+      const li = document.createElement('li');
+      li.className = 'cart-item';
+      li.innerHTML = `
+        <div class="cart-item__info">
+          <span class="cart-item__name">${item.name}</span>
+          <span class="cart-item__cat">${item.category}</span>
+        </div>
+        <div class="cart-item__actions">
+          <button type="button" class="qty-btn" onclick="adjustQty(${index}, -100)">-</button>
+          <span class="qty-val">${item.quantity}</span>
+          <button type="button" class="qty-btn" onclick="adjustQty(${index}, 100)">+</button>
+          <button type="button" class="remove-item-btn" onclick="removeFromCart(${index})" title="Remove">✕</button>
+        </div>
+      `;
+      cartItemsList.appendChild(li);
+
+      // For checkout summary
+      const summaryLi = document.createElement('li');
+      summaryLi.innerHTML = `<strong>${item.name}</strong> (${item.quantity} units)`;
+      cartSummaryList.appendChild(summaryLi);
+    });
+  }
+}
+
+// Global functions for inline event handlers
+window.adjustQty = (index, amount) => {
+  cart[index].quantity = Math.max(100, cart[index].quantity + amount);
+  saveCart();
+};
+
+window.removeFromCart = (index) => {
+  cart.splice(index, 1);
+  saveCart();
+};
+
+// Add to Cart handler
+document.querySelectorAll('.btn--add-quote').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const name = btn.dataset.name;
+    const category = btn.dataset.category;
+    
+    // Check if already in cart
+    const existing = cart.find(item => item.name === name);
+    if (existing) {
+      existing.quantity += 100;
+    } else {
+      cart.push({ name, category, quantity: 500 }); // Default B2B qty 500
+    }
+    
+    saveCart();
+    
+    // Animation effect on button
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Added';
+    btn.style.backgroundColor = '#10b981';
+    btn.style.borderColor = '#10b981';
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.backgroundColor = '';
+      btn.style.borderColor = '';
+    }, 1000);
+
+    // Open cart drawer automatically to show addition
+    openCart();
+  });
+});
+
+function openCart() {
+  cartDrawer.classList.add('open');
+  cartDrawer.setAttribute('aria-hidden', 'false');
+}
+
+function closeCart() {
+  cartDrawer.classList.remove('open');
+  cartDrawer.setAttribute('aria-hidden', 'true');
+}
+
+floatingCartBtn.addEventListener('click', openCart);
+cartClose.addEventListener('click', closeCart);
+cartOverlay.addEventListener('click', closeCart);
+
+checkoutBtn.addEventListener('click', () => {
+  closeCart();
+  const contactSec = document.getElementById('contact');
+  const top = contactSec.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top, behavior: 'smooth' });
+});
+
+/* ─── TESTIMONIALS SLIDER & REVIEWS ──────────────── */
+const btnWriteReview = document.getElementById('btnWriteReview');
+const reviewModal    = document.getElementById('reviewModal');
+const reviewOverlay  = document.getElementById('reviewOverlay');
+const reviewClose    = document.getElementById('reviewClose');
+const reviewForm     = document.getElementById('reviewForm');
+const reviewSuccess  = document.getElementById('reviewSuccess');
+const testimonialSlider = document.getElementById('testimonialSlider');
+
+function openReviewModal() {
+  reviewModal.classList.add('open');
+  reviewModal.setAttribute('aria-hidden', 'false');
+}
+
+function closeReviewModal() {
+  reviewModal.classList.remove('open');
+  reviewModal.setAttribute('aria-hidden', 'true');
+  reviewSuccess.style.display = 'none';
+  reviewForm.reset();
+}
+
+if (btnWriteReview) btnWriteReview.addEventListener('click', openReviewModal);
+if (reviewClose) reviewClose.addEventListener('click', closeReviewModal);
+if (reviewOverlay) reviewOverlay.addEventListener('click', closeReviewModal);
+
+if (reviewForm) {
+  reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name     = document.getElementById('revName').value.trim();
+    const email    = document.getElementById('revEmail').value.trim();
+    const rating   = document.querySelector('input[name="rating"]:checked').value;
+    const category = document.getElementById('revCategory').value;
+    const feedback = document.getElementById('revFeedback').value.trim();
+
+    if (!name || !feedback) return;
+
+    const submitBtn = document.getElementById('submitReview');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, rating, category, feedback }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        reviewSuccess.textContent = '✔ Review submitted! Thank you for your feedback.';
+        reviewSuccess.style.display = 'block';
+        setTimeout(closeReviewModal, 2500);
+      } else {
+        throw new Error(data.message || 'Submission failed.');
+      }
+    } catch (err) {
+      console.error(err);
+      reviewSuccess.textContent = '❌ Submission failed. Please try again.';
+      reviewSuccess.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Review';
+    }
+  });
+}
+
+// Load testimonials from server
+async function loadTestimonials() {
+  try {
+    const res = await fetch(`${API_BASE}/api/testimonials`);
+    const data = await res.json();
+    if (res.ok && data.success && data.data.length > 0) {
+      testimonialSlider.innerHTML = '';
+      data.data.forEach(item => {
+        const stars = '⭐'.repeat(item.rating);
+        const card = document.createElement('div');
+        card.className = 'testimonial-card';
+        card.innerHTML = `
+          <div class="testimonial-stars">${stars}</div>
+          <p class="testimonial-text">"${item.feedback}"</p>
+          <span class="testimonial-author">${item.name} (${item.category})</span>
+        `;
+        testimonialSlider.appendChild(card);
+      });
+      startTestimonialSlider();
+    } else {
+      // Fallback already in HTML
+      startTestimonialSlider();
+    }
+  } catch (err) {
+    console.warn('Could not fetch testimonials, using fallback values.', err.message);
+    startTestimonialSlider();
+  }
+}
+
+// Slider cycling logic
+let activeSlide = 0;
+let slideInterval = null;
+
+function startTestimonialSlider() {
+  const cards = testimonialSlider.querySelectorAll('.testimonial-card');
+  if (cards.length <= 1) return;
+  
+  // Clean up any old intervals
+  if (slideInterval) clearInterval(slideInterval);
+  
+  // Set initial state
+  cards.forEach((c, idx) => {
+    c.style.display = idx === 0 ? 'block' : 'none';
+    c.style.opacity = idx === 0 ? '1' : '0';
+  });
+
+  slideInterval = setInterval(() => {
+    const nextSlide = (activeSlide + 1) % cards.length;
+    
+    // Fade out current slide
+    cards[activeSlide].style.transition = 'opacity 0.6s ease';
+    cards[activeSlide].style.opacity = '0';
+    
+    setTimeout(() => {
+      cards[activeSlide].style.display = 'none';
+      
+      // Fade in next slide
+      cards[nextSlide].style.display = 'block';
+      cards[nextSlide].offsetHeight; // Trigger reflow
+      cards[nextSlide].style.transition = 'opacity 0.6s ease';
+      cards[nextSlide].style.opacity = '1';
+      
+      activeSlide = nextSlide;
+    }, 600);
+  }, 6000); // cycle every 6s
+}
+
+// Load testimonials on load
+window.addEventListener('DOMContentLoaded', () => {
+  loadTestimonials();
+  updateCartUI();
 });
 
 /* ─── SMOOTH ANCHOR SCROLLING with header offset ── */
